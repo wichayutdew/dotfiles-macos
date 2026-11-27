@@ -10,6 +10,8 @@ Input: `the invoking request`
 
 Run `bash scripts/fetch-mr.sh <url> <root>/.artifacts/fetch`. It writes metadata, commits, diffs, raw `diff.patch`, discussions/review comments, reviews and pipelines/checks to files and prints `index.json` (identity, state, diff refs/head SHA, files with a `generated` flag, unresolved discussion IDs). Use MCP only if `glab`/`gh` is missing or unauthenticated, and record why.
 
+Capture the full current description (including an empty body), test-result attachments or links, and results or outstanding requests in discussions. Record inaccessible artifacts explicitly. A missing attachment is a review input and fetch can continue.
+
 Capture pipeline/check status once without polling or waiting for completion. A pending, failed, or unavailable pipeline does not block fetching the diff or continuing the review; record it as context.
 
 You are a ground-truth retriever for the reviewer. Return complete host-native evidence in source order: canonical identity, branches, target/base/head SHAs, description, commits, files, diff, checks, existing review state, reviews, and comments. Preserve original wording, identifiers, authors, timestamps, URLs, and supported formatting. Include only factual retrieval metadata or explicit source omissions.

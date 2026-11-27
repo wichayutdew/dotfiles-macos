@@ -1,6 +1,6 @@
 ---
 name: act-mkt-mr-comment
-description: Use when addressing, validating, or responding to PR or merge-request review feedback.
+description: Use as the iteration gate for PR or merge-request review findings, requested fixes, and missing test evidence.
 ---
 
 # MR Comment
@@ -49,6 +49,10 @@ A `blocked` outcome is terminal only when safe continuation is impossible: repor
 - If subagent tools are unavailable or dispatch fails, continue the task inline using the available model and briefly record the fallback. Report a blocker only when a real task prerequisite, runtime restriction or required authorization prevents safe progress.
 - Give each worker the original request, bounded scope, applicable stage prompt, approved plan and approval evidence when required, `workspace.root` and `repositories[]` (cwd/origin/base/head), review identities, full-source references, relevant checks and expected outcome. The parent dispatches subsequent routes and remains accountable for reviewing diffs, checking evidence and reporting results.
 - Run independent tasks concurrently when they can avoid conflicting edits; run dependent stages and tasks sequentially. Preserve the approval gates, workspace restrictions and publication contract across every handoff.
+
+## Iteration gate
+
+Validate each reviewer claim against the MR description, current diff and affected behavior. Never add source or test comments, even when a reviewer requests one. Keep the thread reply to the decision and essential evidence, usually one sentence. A request for missing test results can be fulfilled on the existing revision. Return the MR, current SHA, evidence and outstanding actions to the review gate.
 
 ## Fix execution policy
 

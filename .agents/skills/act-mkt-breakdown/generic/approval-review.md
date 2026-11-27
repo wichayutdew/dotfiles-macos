@@ -7,10 +7,10 @@ Read the latest canonical draft and preserve user edits. Save the complete epic/
 Present the proposal in the active conversation in this order:
 
 1. The intended outcome in one sentence.
-2. A compact table of observable acceptance criteria and how the proposed stories cover them.
+2. The epic’s acceptance paths, expected results, and covering stories or cross-story E2E checks.
 3. A small Mermaid diagram of meaningful story dependencies; use a concise numbered flow if rendering is unavailable.
 4. The proposed items, real tracker/workspace/team/project, supported object types and relationships, selected metadata, and the exact decision: approving authorizes creating these items in this destination.
-5. A link to the complete saved draft with every description, brief implementation step and acceptance criterion. Keep implementation detail and machine-readable checkpoints there. The conversation must expose all material choices; the link supports review rather than hiding its substance.
+5. A link to the complete draft with the epic flow and each four-section story, including any prerequisites or blocking decisions. Keep implementation detail and machine-readable checkpoints there. The conversation must expose all material choices; the link supports review rather than hiding its substance.
 
 Invite corrections to the grouping, criteria, dependencies or destination before asking for approval. Native Plan mode may support this discussion when available; it is controlled by the host, not by these instructions. Ordinary conversation provides the same read-only planning and explicit decision gate.
 

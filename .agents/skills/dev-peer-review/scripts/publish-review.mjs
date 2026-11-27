@@ -20,6 +20,11 @@ const bindingFor = record => ({
   username: record.reviewer.username, user_id: record.reviewer.user_id ?? null,
 });
 const marker = (kind, key) => `<!-- dev-peer-review:${kind}:${key} -->`;
+// CodeMaster appends these exact attributions to GitLab writes. Preserve the
+// native body in receipts while allowing only this known transport addition.
+const codeMasterSignatures = ['\n\n> ✅ _Replied by CodeMaster_', '\n\n> ✅ _Done by CodeMaster_'];
+const bodyMatches = (native, requested) => native === requested ||
+  codeMasterSignatures.some(signature => native === requested + signature);
 const summaryKey = (record, sha) => hash(JSON.stringify([bindingFor(record), sha]));
 const inlineBody = f => `${quote(`${f.title}\n\nProblem: ${f.problem}\nTrigger: ${f.trigger}\nEvidence: ${f.evidence.join('; ')}\nSmallest fix: ${f.fix}`)}\n\n${marker('finding', findingKey(f))}`;
 
@@ -170,7 +175,7 @@ export async function publishReview({record, state, hooks, restrictions = {}}) {
     catch (error) {state.pending = null; await save(); throw error;}
   };
   const receipt = (native, body, discussionId) => {
-    if (!Number.isSafeInteger(native?.id) || native.id < 1 || !actorMatches(native) || native.body !== body) throw Error('Native publication effect is unconfirmed');
+    if (!Number.isSafeInteger(native?.id) || native.id < 1 || !actorMatches(native) || !bodyMatches(native.body, body)) throw Error('Native publication effect is unconfirmed');
     return {id: native.id, author: native.author, body: native.body,
       ...(discussionId ? {discussionId, position: native.position ?? null} : {})};
   };
@@ -180,7 +185,7 @@ export async function publishReview({record, state, hooks, restrictions = {}}) {
     if (!Array.isArray(notes) || !Array.isArray(discussions) || discussions.some(d => !Array.isArray(d.notes))) throw Error('Malformed native publication history');
     const inlineNotes = discussions.flatMap(d => d.notes.slice(0, 1).map(n => ({...n, discussionId: d.id})));
     const match = (items, tag, body) => {
-      const found = items.filter(n => actorMatches(n) && n.body?.includes(tag) && (body === undefined || n.body === body));
+      const found = items.filter(n => actorMatches(n) && n.body?.includes(tag) && (body === undefined || bodyMatches(n.body, body)));
       if (found.length > 1) throw Error('Ambiguous native publication receipts; reconcile manually');
       return found[0];
     };
@@ -218,7 +223,7 @@ export async function publishReview({record, state, hooks, restrictions = {}}) {
     const sha = record.review.head_sha, tag = marker('summary', summaryKey(record, sha));
     const body = `${renderReview(record, {state, destination: 'mr'})}\n\n${tag}`;
     const previous = match(notes, tag);
-    if (previous?.body === body) {
+    if (bodyMatches(previous?.body, body)) {
       state.summaries[sha] = receipt(previous, body);
       await save();
       await guard();
@@ -261,7 +266,8 @@ export function glabHooks(record, save) {
   const api = (endpoint, {method = 'GET', data, paginate = false} = {}) => {
     const args = ['api', endpoint, '--hostname', record.identity.hostname, '--method', method];
     if (paginate) args.push('--paginate');
-    if (data !== undefined) args.push('--input', '-');
+    // glab does not infer a media type for raw stdin, even when its contents are JSON.
+    if (data !== undefined) args.push('--header', 'Content-Type: application/json', '--input', '-');
     const result = spawnSync('glab', args, {encoding: 'utf8', input: data === undefined ? '' : JSON.stringify(data), maxBuffer: 64 * 1024 * 1024});
     if (result.error || result.status !== 0) throw Error(`glab API failed: ${result.error?.message ?? result.stderr.trim() ?? result.status}`);
     return paginate ? parsePages(result.stdout) : JSON.parse(result.stdout);

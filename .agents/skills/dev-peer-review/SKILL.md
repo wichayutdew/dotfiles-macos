@@ -289,6 +289,8 @@ node <absolute-publishScript> <absolute-recordPath> <absolute-publication-state.
 This is automatic original-review publication, including an explicit incomplete
 summary when verification cannot finish. Only confirmed findings are posted
 inline. Invalid/unavailable inline positions remain located summary findings.
+Raw JSON writes must declare `Content-Type: application/json` when using `glab --input -`.
+The publisher accepts only the exact known CodeMaster attribution suffixes in native receipts; other body changes remain unconfirmed.
 Refetch and check the reviewed head immediately before every effect; stop on
 drift. Reuse the same SHA's summary on retry or incomplete-to-complete transition,
 create a new summary for a new SHA, and reuse unchanged independently reconfirmed

@@ -12,10 +12,10 @@ Present the review in this order: verdict, observable acceptance criteria, a sma
 <A small Mermaid diagram of the affected interaction when it clarifies the finding; otherwise omit.>
 
 ## Decision
-<Plain-language interpretation, supporting/counter-evidence and what to publish. Include exact proposed comment text, destination and scope of approval. With no findings and no requested summary, state no publication and finish locally.>
+<Plain-language interpretation, supporting/counter-evidence and what to publish. Include exact proposed comment text, destination and scope of approval. Identify each outstanding evidence request and any existing discussion covering it. Finish locally when there are no new publication actions.>
 
 ## Reviews
-<Reviewed base/head, applicable consumer revisions/conditions, source coverage and limitations. For each finding: severity, path/line, trigger, baseline or explicit contract, impact, evidence with artifact/revision/environment checked, verification limits, and exact proposed comment. Or: No actionable findings.>
+<Canonical MR URL, reviewed base/head, validated description, applicable consumer revisions/conditions, source coverage and limitations. List proof references with the scenarios and revision they cover, then outstanding evidence requests. For each finding: severity, path/line, trigger, baseline or explicit contract, impact, evidence with artifact/revision/environment checked, verification limits, fix guidance and exact proposed comment. Or: No actionable findings.>
 
 ## Publication contract
 <Host/project/review identity, expected head, GitLab diff refs when applicable, and concrete actions.json path. Or: None, with the no-action rationale.>

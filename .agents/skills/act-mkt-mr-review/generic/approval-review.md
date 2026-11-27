@@ -15,4 +15,4 @@ Debate the reasoning with the user. Feedback revises the same artifact; refresh 
 
 On continuation, reconcile the existing artifact, decision, current MR/head and confirmed/unconfirmed action IDs before resuming. Reuse valid approval. Materially changed findings, anchors or publication scope require approval only for affected actions. Reconcile ambiguous writes before retrying.
 
-Approval permits only the exact reviewed comments/actions. It does not approve, merge or close the MR, implement fixes, or authorize unrelated writes. With no actionable findings and no requested summary publication, finish locally with the reviewed SHA, coverage and limitations; do not create an empty approval cycle.
+Approval permits only the exact reviewed comments/actions. It does not approve, merge or close the MR, implement fixes, or authorize unrelated writes. Include any new request for missing test results in the same publication decision. When there are no new actions, finish locally with the reviewed SHA, gate verdict, outstanding requests and limitations.

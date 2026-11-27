@@ -11,6 +11,12 @@ Evidence: `{{last.summary}}`
 
 CI does not gate this stage: review the available code now and report relevant CI context without waiting for green checks. Findings must establish an introduced failure or explicit contract violation with a concrete trigger, impact and evidence. A standalone maintainability or stylistic benefit is not a finding.
 
+## Validate the description first
+
+Before inspecting the diff, read the current MR description. Extract its intended behavior, scope, and acceptance criteria. Cross-check them with linked requirements where available. If the description is empty, ambiguous, or conflicts with those requirements, record the gap and seek clarification where it affects the verdict. Continue with independently verifiable risks.
+
+Inspect the attached or linked test results for the changed flow. Match each material scenario to an observed result and confirm that the evidence applies to the reviewed source revision. A UI screenshot, API exchange, sanitized log, or feature/E2E report can demonstrate the outcome. Record missing, inaccessible, or stale proof and request the specific scenario and result the author should attach. A test plan, bare CI badge, or “not run” entry leaves that scenario unverified. An observed failure with a demonstrated code cause follows the finding path.
+
 ## Show the read-only approach
 
 Before substantive review, show the current base/head and a concise coverage outline in the active conversation: the intended behavior/acceptance criteria, affected flow (a small Mermaid diagram when useful), boundaries and planned evidence checks. This is a visible approach, not a separate mandatory approval gate for already requested read-only review. Resolve material interpretation questions with the user; continue independent evidence work. Exact finding/comment approval happens after validation in the plan stage.
@@ -27,18 +33,18 @@ Before substantive review, show the current base/head and a concise coverage out
 
 ## Finding contract
 
-For every actionable finding, provide severity, changed path and tight line anchor, trigger, baseline versus changed behavior (or new-feature contract), concrete user/operational impact, evidence and a scoped correction. Set priority by demonstrated impact and plausible exposure, not preference. Keep uncertain suspicions out of publishable findings and state material verification limits separately.
+For every actionable finding, provide severity, changed path and tight line anchor, trigger, baseline versus changed behavior (or new-feature contract), concrete user/operational impact, evidence and a concrete fix direction identifying the affected code or behavior and how the author can verify the correction. Set priority by demonstrated impact and plausible exposure, not preference. Keep uncertain suspicions out of publishable findings and state material verification limits separately.
 
 `ready`: validated findings are complete; proceed to plan.
-With no actionable findings, still return `ready` and pass the reviewed SHA, coverage and limitations to plan. The plan records the no-action result; it does not manufacture a comment.
-`gaps`: missing or stale evidence; name exactly what fetch must retrieve.
+Return `ready` with separate lists of validated code findings and outstanding evidence requests, even when either list is empty. Include the MR URL, reviewed SHA, inspected proof references, coverage and limitations. A missing author-provided result goes to plan as an evidence request.
+`gaps`: the fetch packet omitted existing host data needed for review. Name exactly what to retrieve.
 `handoff`: transient read failure with captured evidence retained.
 `blocked`: decision-critical evidence cannot be obtained safely.
 
 ## Required response
 
 # Completed
-<reviewed base/head, complete findings ledger or No actionable findings., verification coverage and limitations>
+<MR URL, reviewed base/head, validated findings with fix guidance, evidence requests, proof references, verification coverage and limitations>
 
 # Remaining
 <exact missing evidence/work, or None.>

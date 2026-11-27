@@ -7,7 +7,7 @@ description: Use when turning an investigation report or RFC into a draft epic a
 
 Run `scripts/...` commands from this skill root (beside `SKILL.md`) or use absolute paths. Markdown links are relative to their containing document.
 
-Turn an investigation report into a reviewable epic and stories. Refine the draft until the user explicitly approves creating the work items in the selected tracker. This skill is self-contained: a report from any source is valid input; no other skill installation is required.
+Turn an investigation report into an epic covering the feature journey and small, independently implementable and reviewable stories for the software factory. Each story carries its repositories, prerequisites, scoped changes and expected E2E proof into implementation. Refine the draft until the user explicitly approves creating the work items in the selected tracker. This skill is self-contained: a report from any source is valid input; no other skill installation is required.
 
 ## Concise output
 

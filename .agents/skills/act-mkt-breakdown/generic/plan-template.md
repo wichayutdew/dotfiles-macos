@@ -15,7 +15,7 @@ Lead with the intended outcome, then a compact table of observable acceptance cr
 <Epic outcome, candidate story boundaries, dependencies/sequencing, and any proposed split or discovery work needing user review.>
 
 ## Drafting and validation approach
-<Approach for each story's description, brief implementation steps, and observable acceptance criteria; applicable rollout/monitoring/risk work and completeness/deduplication checks.>
+<How the epic flow and acceptance paths map to working slices, what each slice needs for standalone implementation, and which observable E2E result and evidence will verify it. Use the four sections in the epic/story template.>
 
 ## Tracker destination and hierarchy
 <Selected tracker/workspace/team/project and supported parent/child types, or unresolved destination decisions.>

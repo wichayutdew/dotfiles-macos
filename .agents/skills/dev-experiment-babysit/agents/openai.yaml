@@ -1,0 +1,3 @@
+interface:
+  display_name: "Experiment Run Babysitter"
+  short_description: "Monitor experiment health, data, and decision quality"

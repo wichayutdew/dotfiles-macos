@@ -2,14 +2,11 @@
 
 Use [the epic/story template](../generic/epic-and-stories.md), adapting the user's preferred format. Propose one epic for the coherent outcome, with independently understandable stories in dependency order. If the report spans unrelated outcomes, surface that split for user review rather than creating extra epics automatically.
 
-Lead with the intended outcome and an observable acceptance-criteria table. Add a small Mermaid dependency diagram when useful, then the compact story/scope/dependency table; use a short numbered flow if the destination cannot render Mermaid. Write epic and story descriptions, implementation steps and acceptance criteria as concise, outcome-focused bullets. Include each necessary decision, dependency and observable failure case once; link to evidence accessible to the intended readers instead of copying long research, SQL or tables into tickets. If no accessible link exists, include essential evidence concisely; do not publish a local report without authorization. A complete proposal includes all decision-critical content, not the full source report. Honor explicit requests for detail.
+Build the epic’s journey and acceptance-path table from the report. Use a relevant Figma design or a short diagram. For every happy path in scope and each selected consequential outlier, give the expected result and owning story or cross-story E2E check.
 
-Each story must include:
+Split by outcomes that can be implemented, tested and reviewed individually once their named prerequisites hold. Keep changes across repositories together when they form the smallest working slice. Use stable labels for dependencies until tracker IDs exist.
 
-- A clear title and description explaining the problem/outcome, scope, and relevant report context.
-- Brief implementation steps with enough direction to execute, without pretending unverified design details are agreed.
-- Observable acceptance criteria that define completion, including relevant failure/edge behavior and verification.
-- Dependencies or sequencing when needed, referring to stable draft labels such as `S1` and `S2` until real tracker IDs exist.
+Use exactly the four story sections in the template. Keep the outcome, repository names, prerequisites, concrete work and E2E proof understandable from the story and references its readers can access. Carry each relevant RFC decision into the slice that implements it, including access controls, sizing changes, flag defaults or experiment behavior. Flag an unresolved decision that prevents implementation in the affected story’s scope and the proposal’s open questions. Keep unrelated slices moving.
 
 Cover implementation, rollout, monitoring, and risk mitigation when the report requires them; do not manufacture a standard set of chores for every feature. Keep story boundaries practical and avoid duplicates or stories that merely restate another story's acceptance criteria. Do not invent estimates, assignees, dates, priority, or commitments the user has not chosen.
 

@@ -12,7 +12,7 @@ Lead with the response/fix summary. Use compact tables for comment verdicts, fix
 <Current recommendation, material uncertainty/alternatives and exact scoped preparation, implementation, validation and reply/publication actions. Invite correction of comprehension before approval.>
 
 ## Comments
-<Canonical review and source repository identity, native comment/discussion identity and anchor, reviewer concern, agent interpretation, supporting/counter-evidence, implement/decline/already-addressed verdict, reasoning, and exact actionable reply. No new reply for already-addressed entries.>
+<Canonical review and source repository identity, native comment/discussion identity and anchor or local review action reference, reviewer concern, agent interpretation, supporting/counter-evidence, implement/decline/already-addressed verdict, reasoning, and exact actionable reply. No new reply for already-addressed entries.>
 
 ## Implementation plan
 <Recovered task directory and repository manifest, or verified standalone entry with no-prior-context evidence and proposed editable preparation; coherent fix groups, repository-qualified scoped paths, applicable repository guidance, existing candidate paths/symbols and reuse decisions, owning responsibilities and dependencies; or no code change with rationale. Record prerequisites/readiness, affected consumers/conditions, exclusive ownership and independent groups where relevant.>
@@ -37,6 +37,7 @@ repositories:
 reviews:
   - {url: <canonical-review-url>, repository: <repo-name>, sourceOrigin: <source-origin>, targetOrigin: <target-origin>, sourceBranch: <branch>, sourceHead: <fetched-sha>}
 publication:
+  evidence: []
   repositories: [] # Approved code-delivery actions keyed by repository/review.
   replies: [] # Canonical review plus native parent ID, reply type and exact body.
 completedActions: [] # Confirmed IDs carried from work and earlier comment passes.

@@ -1,6 +1,6 @@
 ---
 name: act-mkt-work
-description: Use when implementing a feature, bug fix, or scoped software change from a request or tracker issue.
+description: Software factory implementation gate. Use when implementing a feature, bug fix, or scoped software change from a request or tracker issue.
 ---
 
 # Work
@@ -35,7 +35,7 @@ Treat the invoking request and later user steering as the authoritative work req
 
 Execute the linked lifecycle stages in order and automatically; within implementation, schedule independent tasks concurrently using this skill’s execution policy below. Carry the invoking request and complete source evidence forward using the continuation contract below. After each stage, immediately dispatch its declared outcome route without returning control to the user. `gaps` and `handoff` follow their declared recovery routes automatically.
 
-Before PR/MR handoff, require local manual testing of the happy path and 1–2 relevant edge cases, A/B comparison captures for experiments, and reviewer-accessible proof in the permitted description region. [Verify](workflows/verify.md) produces this evidence; [publish](workflows/publish-remote.md) gates delivery on it alongside required CI.
+At the implementation gate, exercise the running service when feasible. Hand the review gate the template-based MR, source SHA, scenario results, evidence links and any unexecuted scenarios. [Verify](workflows/verify.md) produces this evidence; [publish](workflows/publish-remote.md) gates delivery on it alongside required CI.
 
 Collect known user decisions, required authorizations and publication choices in the complete plan-review gate below. After approval, continue every authorized route without routine reconfirmation. If a new material decision or required user action prevents dependent work, raise only that item through the applicable review or clarification route and continue independent approved work. Preserve explicit user exceptions within their stated scope; changed assumptions follow the recovery contract below.
 
@@ -57,7 +57,8 @@ This skill supplies the complete scheduling, testing and review policy for its s
 - Plan tasks with dependencies, exclusive writable paths, stable interface prerequisites, verification commands and a testing rationale. Group small related edits into coherent tasks; parallelize only genuinely independent work.
 - After approval and workspace preparation, the parent normally runs 2–3 ready implementation workers concurrently, bounded by available runtime capacity. A task is ready when its prerequisites are verified and its writable paths, interface changes and check resources do not conflict with running tasks. Keep coupled work sequential; an independent task can run while another task is reviewed.
 - Give each worker exclusive file ownership inside the approved `primary` and `editable` repository worktrees, qualified by repository name. The parent owns shared-file integration and Git/index mutations. Reference repositories remain read-only. Workers report changed paths and verification evidence; the parent reconciles the combined tree before independent verification.
-- Unit tests are required for every code/behavior change; record the coverage and commands separately from E2E verification. Choose TDD for behavioral changes where a failing test usefully proves the intended correction or contract, and outline red, green and refactor/check steps in short bullets with parallel groups and dependencies. Mandatory unit tests do not require blanket TDD. Mechanical documentation/configuration-only edits use relevant validation; do not invent tests, force a red-green cycle, or request a routine TDD exception for them. Record the choice and assessable benefit per task. Honor explicit user/repository test requirements.
+- Never add code comments in implementation, tests, scripts or delegated changes.
+- Reuse existing coverage. Where a feature or E2E test covers the changed behavior, add only that test if needed. Add focused unit tests only for distinct gaps or explicit user/repository requirements. Use TDD where a failing test demonstrates the change. For documentation or configuration, use the relevant validation.
 - Review task results as they arrive, keep unrelated ready work moving, and run the required combined verification after integration. Do not impose a new human approval gate between approved tasks. Preserve the existing plan and publication gates.
 
 ## Continuation and recovery

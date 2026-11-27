@@ -19,8 +19,8 @@ Lead with a one-sentence outcome. Use compact tables for acceptance criteria, ta
 
 ### TDD overview
 
-- <Behavior/contract and unit-test coverage required for each code/behavior change, with established test commands.>
-- <Red: intended failing test; green: implementation; refactor/check: cleanup and passing tests where TDD is useful. Unit tests remain mandatory when a forced TDD cycle has no benefit.>
+- <Existing or proposed feature/E2E coverage, specific gaps requiring a focused unit test, explicit test mandates and established commands.>
+- <Red: intended failing test; green: implementation; refactor/check: cleanup and passing tests where TDD is useful.>
 - <Independent task groups whose test/implementation cycles can run in parallel; prerequisites that must finish first and shared files/resources that require sequencing. State why work is sequential when no tasks are independent.>
 - <For docs/config-only work, relevant validation and why no unit tests or forced red-green cycle apply.>
 
@@ -43,7 +43,7 @@ Lead with a one-sentence outcome. Use compact tables for acceptance criteria, ta
 
 ### Other required checks and limitations
 
-<Unit-test coverage and commands are recorded in `Implementation Steps and Tests`. Retain any integration, static, build and applicable current-source CI checks here, separate from the E2E list. Record the artifact/revision/environment checked and explicit waivers/limitations; reuse valid evidence and rerun checks invalidated by later changes.>
+<Selected coverage and commands are recorded in `Implementation Steps and Tests`. Retain any integration, static, build and applicable current-source CI checks here, separate from the E2E list. Record the artifact/revision/environment checked and explicit waivers/limitations; reuse valid evidence and rerun checks invalidated by later changes.>
 
 ## Risks/Decisions Needed
 <Material risks, required prerequisites with confirmed readiness or remaining assumptions, user-answerable decisions/actions, and required authorizations.>

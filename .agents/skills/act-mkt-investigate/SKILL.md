@@ -54,12 +54,12 @@ First restate the question, audience, in/out of scope and expected report in the
 
 ## Report choice
 
-Match the requested depth, format and destination; keep a short question or narrow document revision proportionate. Honor the user's template or reference document. Otherwise choose a suitable starting point:
+Match the requested depth, format and destination; keep a short question or narrow document revision proportionate. Honor the user's template or reference document. For the default report format, use:
 
-- [RFC](generic/rfc.md): a proposal/decision covering feature flow, goals, implementation, rollout, monitoring, and risks.
+- [RFC](generic/rfc.md): the canonical software-feature investigation format. Keep its ten section headings in order. Cover design, security, performance, capacity, rollout and the evidence behind build or launch decisions within those sections.
 - [Investigation result](generic/investigation-result.md): a detailed explanation answering technical or general questions, with findings, evidence, and limits.
 
-Adapt the headings to the question and audience. Do not force engineering rollout/monitoring sections into an unrelated general explanation. Describe implementation at report level when useful; do not turn the report into an epic/story backlog or create tracker work items.
+Adapt the explanation format to the question and audience. Do not force engineering rollout/monitoring sections into an unrelated general explanation. Describe implementation at report level when useful; do not turn the report into an epic/story backlog or create tracker work items.
 
 ## Review loop
 

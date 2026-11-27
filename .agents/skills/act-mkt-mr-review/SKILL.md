@@ -1,6 +1,6 @@
 ---
 name: act-mkt-mr-review
-description: Use when reviewing a PR or merge request for introduced regressions, compatibility failures, security or data-loss risks, or performance degradation.
+description: Use as the software factory review, E2E and quality gate for a PR or merge request. Check feature correctness, security, performance and test evidence.
 ---
 
 # MR Review
@@ -51,9 +51,9 @@ Review the current diff and connected code for demonstrated introduced failures 
 
 ## Review focus
 
-Find concrete introduced regressions and performance degradation by tracing the changed behavior against its baseline or explicit new-feature contract. Leave business preferences, style, naming and speculative architecture nits to the user. Validate impact and avoid duplicate root causes.
+Validate the MR description and test evidence before inspecting code. Review feature correctness, security and performance against the supported behavior and proposed change. Give a concrete fix direction for each finding. Always ask for missing test results, including when the diff is clean.
 
-With no actionable findings, finish locally with the reviewed SHA, coverage and limits. No approval or summary publication is needed unless the user explicitly requested a published summary.
+Hand back the canonical MR URL, reviewed SHA, findings requiring changes, outstanding evidence requests and proof references. Pass the gate when the review is complete, the intended behavior is verified and both action lists are empty. On re-review, refresh the description and evidence even when the SHA is unchanged. A completed review with no publication actions can finish locally.
 
 ## Continuation and recovery
 
@@ -69,7 +69,7 @@ With no actionable findings, finish locally with the reviewed SHA, coverage and 
 | --- | --- | --- | --- | --- |
 | fetch | [fetch.md](workflows/fetch.md) | fast economical | low | `ready` → review; `blocked` → terminal report; `handoff` → fetch |
 | review | [findings.md](workflows/findings.md) | strong reasoning | high | `ready` → plan; `gaps` → fetch; `blocked` → terminal report; `handoff` → review |
-| plan | [plan.md](workflows/plan.md) | fast economical | low | `ready` → plan review, then publish on approval; `done` → local no-action report; `refresh` → fetch; `gaps` → review; `blocked` → terminal report; `handoff` → plan |
+| plan | [plan.md](workflows/plan.md) | fast economical | low | `ready` → plan review, then publish on approval; `done` → local verdict and outstanding items; `refresh` → fetch; `gaps` → review; `blocked` → terminal report; `handoff` → plan |
 | publish | [publish-approved.md](workflows/publish-approved.md) | fast economical | low | `ready` → done; `done` → local report; `refresh` → fetch; `blocked` → terminal report; `handoff` → publish |
 
 ## Review approval gate

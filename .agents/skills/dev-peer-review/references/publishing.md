@@ -84,7 +84,8 @@ trusted integration code: `getContext`, `listNotes`, `listDiscussions`, `save`,
 `createInline`, `createSummary`, and `updateSummary`. The CLI supplies real
 `glab` hooks and atomic persistence. `getContext` supplies authenticated actor,
 current head, MR state, diff refs and complete paginated diffs; each effect has a
-fresh guard. The production adapter uses argv plus stdin JSON (`--input -`),
+fresh guard. The production adapter uses argv plus stdin JSON (`--input -` with
+`--header 'Content-Type: application/json'`; glab does not infer it for raw input),
 explicit hostname and complete pagination. It never shells comment bodies.
 
 ## Durable receipts and retry rules
@@ -102,8 +103,10 @@ The publisher never edits the collection record. Its separate state contains:
   reviewed SHA, exact body, position for inline creation, and note ID for updates.
 
 A successful receipt requires native ID, matching authenticated author and exact
-body; inline effects also require the expected native position. The helper reads
-native summary and original inline notes only after independent review is
+body, allowing only CodeMaster's appended `\n\n> ✅ _Replied by CodeMaster_`
+or `\n\n> ✅ _Done by CodeMaster_` attribution. Receipts retain the full native
+body; other body changes still block publication. Inline effects also require
+the expected native position. The helper reads native summary and original inline notes only after independent review is
 complete. This history is publication bookkeeping, never review evidence.
 
 Same-SHA retries reuse the marked summary; completing an incomplete review

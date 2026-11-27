@@ -143,6 +143,7 @@ let result;
 const method=args.includes('--method')?args[args.indexOf('--method')+1]:'GET';
 const author={username:'reviewer',id:456};
 if(process.env.FAKE_MODE==='denied' && method!=='GET'){console.error('403 forbidden');process.exit(1);}
+if(method!=='GET' && !args.some((arg,i)=>arg==='--header' && args[i+1]==='Content-Type: application/json')){console.error('415 unsupported media type');process.exit(1);}
 if(endpoint==='user') result=author;
 else if(endpoint.endsWith('/diffs')) {process.stdout.write('[]\\n'+JSON.stringify([{old_path:'src/a.js',new_path:'src/a.js',diff:'@@ -1 +1,2 @@\\n old\\n+new'}])+'\\n');process.exit(0);}
 else if(endpoint.endsWith('/discussions') && method==='GET') result=db.discussions;
@@ -181,6 +182,7 @@ test('CLI sends argv and stdin JSON, paginates and leaves review bytes immutable
     assert.equal(call.args[call.args.indexOf('--hostname')+1], 'gitlab.example.com');
     if (call.args[1] !== 'user') assert.match(call.args[1], /^projects\/group%2Fproject\/merge_requests\/123/);
     if (/\/(?:notes|discussions|diffs)$/.test(call.args[1]) && !call.input) assert.ok(call.args.includes('--paginate'));
+    if (call.input) assert.equal(call.args[call.args.indexOf('--header')+1], 'Content-Type: application/json');
   }
   assert.equal(writes[0].args.at(-1), '-');
   assert.deepEqual(JSON.parse(writes[0].input).position, {position_type:'text',base_sha:'base',start_sha:'start',head_sha:'0123456789abcdef',old_path:'src/a.js',new_path:'src/a.js',new_line:2});
@@ -188,6 +190,26 @@ test('CLI sends argv and stdin JSON, paginates and leaves review bytes immutable
   assert.equal(f.calls().filter(c => c.args.includes('--input')).length, 2);
   const state = JSON.parse(fs.readFileSync(f.statePath));
   assert.equal(state.summaries['0123456789abcdef'].author.username, 'reviewer');
+});
+
+test('CLI updates the same summary using JSON and keeps its native ID', t => {
+  const f = cliFixture(t);
+  f.record.review.verification_complete = false;
+  fs.writeFileSync(f.recordPath, JSON.stringify(f.record));
+  const first = f.run(); assert.equal(first.status, 0, first.stderr + first.stdout);
+  const original = JSON.parse(fs.readFileSync(f.statePath)).summaries[f.record.review.head_sha];
+  f.record.review.verification_complete = true;
+  fs.writeFileSync(f.recordPath, JSON.stringify(f.record));
+  const second = f.run(); assert.equal(second.status, 0, second.stderr + second.stdout);
+  const updated = JSON.parse(fs.readFileSync(f.statePath)).summaries[f.record.review.head_sha];
+  assert.equal(updated.id, original.id);
+  assert.match(updated.body, /^# Peer review: 1 issue found/);
+  const writes = f.calls().filter(c => c.args.includes('--input'));
+  assert.equal(writes.length, 3);
+  const update = writes.at(-1);
+  assert.equal(update.args[update.args.indexOf('--method')+1], 'PUT');
+  assert.equal(update.args[update.args.indexOf('--header')+1], 'Content-Type: application/json');
+  assert.equal(JSON.parse(update.input).body, updated.body);
 });
 
 test('CLI render-only ignores network and state, while failed effects persist uncertainty', t => {
@@ -244,7 +266,9 @@ test('review actor mismatch and stale starting head block before writes', async 
 
 test('wrong native author or body never becomes a successful receipt', async () => {
   const r = fixture();
-  for (const corrupt of [n => {n.author.id = 999;}, n => {n.body = 'server transformed body';}]) {
+  for (const corrupt of [n => {n.author.id = 999;}, n => {n.body = 'server transformed body';},
+    n => {n.body += '\n\nUnexpected footer';},
+    n => {n.body += '\n\n> ✅ _Replied by CodeMaster_\nextra';}]) {
     const s = server(r), post = s.hooks.createSummary;
     s.hooks.createSummary = async args => {const n = await post(args); corrupt(n); return n;};
     const result = await publishReview({record:r,hooks:s.hooks});
@@ -252,6 +276,47 @@ test('wrong native author or body never becomes a successful receipt', async () 
     assert.deepEqual(result.state.summaries, {});
   }
 });
+
+for (const lostResponse of [null, 'createInline', 'createSummary', 'updateSummary']) {
+  test(`CodeMaster attribution preserves receipts and deduplicates writes with lost response: ${lostResponse}`, async () => {
+    const r = fixture(); r.review.unique_peer_findings = [finding()];
+    r.review.verification_complete = false;
+    const s = server(r), inlineSignature = '\n\n> ✅ _Replied by CodeMaster_', summarySignature = '\n\n> ✅ _Done by CodeMaster_';
+    for (const method of ['createInline', 'createSummary', 'updateSummary']) {
+      const write = s.hooks[method];
+      let lose = method === lostResponse;
+      s.hooks[method] = async args => {
+        const result = await write(args);
+        (method === 'createInline' ? result.notes[0] : result).body += method === 'createInline' ? inlineSignature : summarySignature;
+        if (lose) {lose = false; throw Error('lost response');}
+        return result;
+      };
+    }
+    const run = async state => {
+      let result = await publishReview({record:r, state, hooks:s.hooks});
+      if (result.status === 'blocked') {
+        assert.match(result.reason, /lost response/);
+        result = await publishReview({record:r, state:result.state, hooks:s.hooks});
+      }
+      assert.equal(result.status, 'published'); assert.equal(result.state.pending, null);
+      return result;
+    };
+    const first = await run();
+    assert.deepEqual(s.effects, ['inline', 'summary']);
+    const summaryId = s.notes[0].id, inlineId = s.discussions[0].notes[0].id;
+    const retry = await run(first.state);
+    assert.deepEqual(s.effects, ['inline', 'summary']);
+    r.review.verification_complete = true;
+    const updated = await run(retry.state);
+    const final = await run(updated.state);
+    assert.deepEqual(s.effects, ['inline', 'summary', 'update']);
+    assert.equal(s.notes.length, 1); assert.equal(s.discussions.length, 1);
+    assert.equal(s.notes[0].id, summaryId); assert.equal(s.discussions[0].notes[0].id, inlineId);
+    assert.equal(final.state.summaries[r.review.head_sha].body, s.notes[0].body);
+    assert.ok(s.notes[0].body.endsWith(summarySignature));
+    assert.ok(Object.values(final.state.findings)[0].body.endsWith(inlineSignature));
+  });
+}
 
 test('deleted, renamed and context lines use correct old/new position sides', async () => {
   for (const [diff, position] of [
