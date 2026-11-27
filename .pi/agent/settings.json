@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.6.0",
   "defaultProvider": "gateway",
   "defaultModel": "gpt-6.1-sol",
   "defaultThinkingLevel": "medium",
@@ -26,5 +26,7 @@
   "quietStartup": false,
   "outputPad": 1,
   "theme": "system",
-  "extensions": []
+  "extensions": [
+    "/Users/wphongphanpa/.config/hindsight-mcp/pi-extension.mjs"
+  ]
 }
