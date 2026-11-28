@@ -165,11 +165,11 @@
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "commit": "2b8b4d0739d2d4d189d2ea02de6b69fdb21d2ff7",
+      "commit": "9d2dd9fd7eb37d3e34081d141f2502bf2e1c8feb",
       "skillPath": "skills/act-mkt-work/SKILL.md",
-      "skillFolderHash": "cd150e313392a2db5cd76d4c3e70acd32abcb7bee787b8eef41412bc3c089e18",
+      "skillFolderHash": "6a677b8a760b313f2436bbe9acdd4fc7536f7e9e6b85fd44ac20e75a943d36c4",
       "installedAt": "2026-11-17T02:50:14.124Z",
-      "updatedAt": "2026-11-27T08:37:37.209Z"
+      "updatedAt": "2026-11-28T07:41:41.790Z"
     },
     "dev-add-experiment": {
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
