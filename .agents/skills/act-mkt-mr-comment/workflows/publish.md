@@ -37,7 +37,7 @@ For GitHub, use the existing review-comment reply capability for inline threads;
 `ready`: every authorized operation is read back; code delivery includes matching pushed SHA and current-source required CI results/explicit waivers; each approved hosted reply has a confirmed ID and each approved evidence update has verified readback; no unrelated paths were staged/committed.
 `gaps`: local mismatch or required check fails/is missing; return evidence to implement.
 `refresh`: external source movement or changed contract requires fetch/plan reconciliation.
-`done`: no active delivery remains; report the actual per-review completed/undelivered ledger without obsolete delivery. A merged/closed entry alone does not end independent approved active entries.
+`done`: no active delivery remains; report the actual per-review completed/undelivered ledger without obsolete delivery. A merged/closed entry alone does not end independent approved active entries. On either `ready` or `done`, a babysitting request continues to monitor the selected endpoint.
 `handoff`: CI running, transient failure or pending readback; retain per-action state.
 `blocked`: commit scope, identity, authority or remote state cannot be reconciled safely.
 

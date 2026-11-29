@@ -7,7 +7,7 @@ description: Use when investigating an idea, feature, technical or general quest
 
 Run `scripts/...` commands from this skill root (beside `SKILL.md`) or use absolute paths. Markdown links are relative to their containing document.
 
-Refine the investigation scope with the user before substantive research, then produce an evidence-backed report and refine it until they are satisfied. The request may be an idea, feature proposal, technical question, general question, or an existing report to revise; a tracker issue is optional.
+In the software factory, investigation turns a feature idea into an accepted requirement and design that breakdown can use. Refine the scope with the user before substantive research. As evidence resolves or changes a requirement, update the report and refine it until the user is satisfied. The request may be an idea, feature proposal, technical question, general question, or an existing report to revise; a tracker issue is optional.
 
 ## Concise output
 

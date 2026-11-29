@@ -1,6 +1,6 @@
 ---
 name: act-mkt-mr-review
-description: Use as the software factory review, E2E and quality gate for a PR or merge request. Check feature correctness, security, performance and test evidence.
+description: Review an assigned PR/MR directly or review a software factory story or epic’s MRs for correctness, security, performance, repository maintainability and test evidence.
 ---
 
 # MR Review
@@ -30,7 +30,9 @@ For a new task, establish one absolute task root before writing any files. Keep 
 
 ## Workflow direction
 
-Treat the invoking request and later user steering as the authoritative PR/MR review request. Derive the hosted-review URL, repository, branch, and discussion context from that request. Use `glab`/`gh` for every host read and write per [Host CLI](generic/host-cli.md). Capture the invocation directory and establish `<invocation-directory>/mr-<number>/` (or a unique descriptive task name) as the task root before fetching. For a scheduled or later-session request, first recover the durable mapping from canonical host/project/review identity to the existing context and task root. Reuse only a root verified as the same review. A missing mapped context requires recovery, not a duplicate task. With no prior context, establish a new review root after verifying the review identity. Store evidence and review actions in `<root>/.artifacts/` and read-only repository clones in `<root>/.sources/` per [Local code access](generic/local-code-access.md). Retain the root and ledger across continuation; delete nothing unless the user asks.
+Use the MR identity from the user’s request or the work handoff. An assigned review starts directly from the MR and its linked requirements, without a preceding investigation, tracker epic or author checkout. Return the verdict to the assigned reviewer. For factory work, review each MR in the requested story or epic against its actual target and applicable acceptance criteria. Use the work handoff to check evidence across dependent MRs and return per-MR results to the author for follow-up.
+
+Capture the invocation directory and resolve each canonical host/project/review identity to its recorded task root first. Recover a missing mapped context. For a new standalone review, verify the identity and create `<invocation-directory>/mr-<number>/` or a unique descriptive task root. Store evidence, plans and publication actions in `<root>/.artifacts/` and read-only clones in `<root>/.sources/`. In a shared factory root, use dedicated subdirectories under each, keyed by host, project and review number. Pass these paths as `<review-artifacts>` and `<review-sources>` to stages. Preserve other MRs’ artifacts and checkpoint entries. Use [Host CLI](generic/host-cli.md) for host operations and [Local code access](generic/local-code-access.md) for code.
 
 Execute the linked stages sequentially and automatically. Carry the invoking request and complete source evidence forward using the continuation contract below. After each stage, immediately dispatch its declared outcome route without returning control to the user. `gaps` and `handoff` follow their declared recovery routes automatically.
 
@@ -38,7 +40,7 @@ Collect known user decisions, required authorizations and publication choices in
 
 A `blocked` outcome is terminal only when safe continuation is impossible: report the factual blocker, never bypass required evidence, access, authority, or safety checks. Report recoverable stale evidence through the declared recovery route instead.
 
-Review the current diff and connected code for demonstrated introduced failures or violations of its explicit contract. CI status is context only: do not poll CI, wait for green checks, or block review/comment publication on pending, failed, skipped, or unavailable CI. Publish only within the approved review contract.
+CI status is context only: do not poll CI, wait for green checks, or block review/comment publication on pending, failed, skipped, or unavailable CI. Publish only within the approved review contract.
 
 ## Model selection and task delegation
 
@@ -51,9 +53,9 @@ Review the current diff and connected code for demonstrated introduced failures 
 
 ## Review focus
 
-Validate the MR description and test evidence before inspecting code. Review feature correctness, security and performance against the supported behavior and proposed change. Give a concrete fix direction for each finding. Always ask for missing test results, including when the diff is clean.
+Validate the MR description and test evidence before inspecting code. Review correctness, security and performance against the supported behavior. Compare the affected flow with repository conventions and related implementations for actionable maintainability nits. Give a concrete fix direction for each finding. Always ask for missing test results, including when the diff is clean.
 
-Hand back the canonical MR URL, reviewed SHA, findings requiring changes, outstanding evidence requests and proof references. Pass the gate when the review is complete, the intended behavior is verified and both action lists are empty. On re-review, refresh the description and evidence even when the SHA is unchanged. A completed review with no publication actions can finish locally.
+Hand back the canonical MR URL, reviewed SHA, findings requiring changes, outstanding evidence requests, optional nits and proof references. Pass a completed review when the intended behavior is verified and no required changes or evidence requests remain. Optional nits can accompany a pass. On re-review, refresh the description and evidence even when the SHA is unchanged. A completed review with no publication actions can finish locally.
 
 ## Continuation and recovery
 

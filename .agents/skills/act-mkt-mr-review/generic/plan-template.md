@@ -15,7 +15,7 @@ Present the review in this order: verdict, observable acceptance criteria, a sma
 <Plain-language interpretation, supporting/counter-evidence and what to publish. Include exact proposed comment text, destination and scope of approval. Identify each outstanding evidence request and any existing discussion covering it. Finish locally when there are no new publication actions.>
 
 ## Reviews
-<Canonical MR URL, reviewed base/head, validated description, applicable consumer revisions/conditions, source coverage and limitations. List proof references with the scenarios and revision they cover, then outstanding evidence requests. For each finding: severity, path/line, trigger, baseline or explicit contract, impact, evidence with artifact/revision/environment checked, verification limits, fix guidance and exact proposed comment. Or: No actionable findings.>
+<Canonical MR URL, reviewed base/head, validated description, applicable consumer revisions/conditions, source coverage and limitations. List proof references with the scenarios and revision they cover, then outstanding evidence requests. For each required change: severity, path/line, trigger, baseline or explicit contract, impact, evidence with artifact/revision/environment checked, verification limits, fix guidance and exact proposed comment. For each optional nit, include the location, repository example or maintenance cost, suggested improvement and proposed wording. Identify relevant pre-existing observations. Report a pass when only nits remain and the intended behavior is verified.>
 
 ## Publication contract
 <Host/project/review identity, expected head, GitLab diff refs when applicable, and concrete actions.json path. Or: None, with the no-action rationale.>

@@ -7,7 +7,7 @@ description: Use when turning an investigation report or RFC into a draft epic a
 
 Run `scripts/...` commands from this skill root (beside `SKILL.md`) or use absolute paths. Markdown links are relative to their containing document.
 
-Turn an investigation report into an epic covering the feature journey and small, independently implementable and reviewable stories for the software factory. Each story carries its repositories, prerequisites, scoped changes and expected E2E proof into implementation. Refine the draft until the user explicitly approves creating the work items in the selected tracker. This skill is self-contained: a report from any source is valid input; no other skill installation is required.
+Turn an investigation report into an epic covering the feature journey and small, independently implementable and reviewable stories for the software factory. The user can take a single story or the whole epic into implementation. Each story carries its own repositories, prerequisites, scoped changes and expected E2E proof. The epic connects those stories and gives the user observable criteria for the manual launch decision. Refine the draft until the user explicitly approves creating the work items in the selected tracker. This skill is self-contained: a report from any source is valid input; no other skill installation is required.
 
 ## Concise output
 
@@ -47,8 +47,8 @@ Use native Plan mode when the host exposes it; mode switching remains host-contr
 
 ## Delivery and continuation
 
-Only after the creation gate, follow [create.md](workflows/create.md). Create exactly the approved epic/stories or explicitly approved equivalent using the connected tracker; do not also publish reports, create branches, implement code, change existing issue status, or notify others.
+Only after the creation gate, follow [create.md](workflows/create.md). Create the approved epic, its stories and their directed blocker links, using the approved tracker representation; do not also publish reports, create branches, implement code, change existing issue status, or notify others.
 
-Persist `<workspace.root>/.task-context.json`, preserving investigation state and adding the breakdown plan/draft paths and a record of the source report, latest draft, feedback resolved, pending questions, explicit creation approval, and created/confirmed/unconfirmed IDs. On continuation, reconcile actual tracker state before resuming. Report verified created links and any remaining failures; a partially created backlog is not complete.
+Persist `<workspace.root>/.task-context.json`, preserving investigation state and adding the breakdown plan/draft paths and a record of the source report, latest draft, feedback resolved, pending questions, explicit creation approval, and confirmed or unconfirmed items and blocker links. On continuation, reconcile actual tracker state before resuming. Report verified created links and any remaining failures; a partially created backlog is not complete.
 
 No CI waiting or Git worktree is needed for report-to-backlog drafting; the shared artifact directory is required. Choose an available model/effort suitable for the task and respect user/runtime constraints; no mandatory per-step delegation is needed.

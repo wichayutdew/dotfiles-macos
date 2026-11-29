@@ -27,6 +27,9 @@ Lead with the response/fix summary. Use compact tables for comment verdicts, fix
 
 ```yaml
 entryMode: <recovered-or-standalone>
+followUp: <one-pass-or-babysit>
+selection: <requested-review-story-or-epic-and-identities>
+endpoint: <requested-or-default-babysitting-endpoint-if-applicable>
 workspace: {launchDirectory: <original-absolute-launch-directory>, workId: <ticket-ID-or-short-summary>, workIdSource: <tracker-or-summary>, root: <recorded-absolute-root>}
 taskContext: <recorded-root>/.task-context.json
 manifest: <absolute-manifest-path-or-null-for-reply-only>

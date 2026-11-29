@@ -1,6 +1,6 @@
 ---
 name: act-mkt-mr-comment
-description: Use as the iteration gate for PR or merge-request review findings, requested fixes, and missing test evidence.
+description: Address PR/MR feedback, fixes and missing test evidence. Babysit author-owned reviews for a requested story or epic through the agreed endpoint.
 ---
 
 # MR Comment
@@ -50,9 +50,13 @@ A `blocked` outcome is terminal only when safe continuation is impossible: repor
 - Give each worker the original request, bounded scope, applicable stage prompt, approved plan and approval evidence when required, `workspace.root` and `repositories[]` (cwd/origin/base/head), review identities, full-source references, relevant checks and expected outcome. The parent dispatches subsequent routes and remains accountable for reviewing diffs, checking evidence and reporting results.
 - Run independent tasks concurrently when they can avoid conflicting edits; run dependent stages and tasks sequentially. Preserve the approval gates, workspace restrictions and publication contract across every handoff.
 
+## Software factory role
+
+Own the author’s follow-up on the requested MR, story or epic. Use the work handoff to identify its MRs, acceptance criteria and dependencies, and the review handoff for findings, optional nits and evidence requests. A one-pass feedback request ends after its verified response. A babysitting request also runs [monitor](workflows/monitor.md) across the selected MRs. Return updated revisions for re-review and the acceptance evidence to the user. An assigned reviewer can start directly with `act-mkt-mr-review`.
+
 ## Iteration gate
 
-Validate each reviewer claim against the MR description, current diff and affected behavior. Never add source or test comments, even when a reviewer requests one. Keep the thread reply to the decision and essential evidence, usually one sentence. A request for missing test results can be fulfilled on the existing revision. Return the MR, current SHA, evidence and outstanding actions to the review gate.
+Validate feedback against the described feature, current code and established patterns across the repository. An evidenced maintainability nit can justify a scoped improvement. Preserve its nonblocking status. Never add source or test comments, even when a reviewer requests one. Keep the thread reply to the decision and essential evidence, usually one sentence. A request for missing test results can be fulfilled on the existing revision. Return the MR, current SHA, evidence and outstanding actions to the review gate.
 
 ## Fix execution policy
 
@@ -72,10 +76,11 @@ Group related fixes into coherent tasks with scoped paths, applicable repository
 | --- | --- | --- | --- | --- |
 | fetch | [fetch.md](workflows/fetch.md) | fast economical | low | `ready` → checkout-source; `blocked` → terminal report; `handoff` → fetch |
 | checkout-source | [checkout-source.md](workflows/checkout-source.md) | fast economical | low | `ready` → plan; `gaps` → fetch; `blocked` → terminal report; `handoff` → checkout-source |
-| plan | [plan.md](workflows/plan.md) | strong reasoning | high | `ready` → plan review, then implement on approval; `done` → local report; `gaps` → fetch; `blocked` → terminal report; `handoff` → plan |
+| plan | [plan.md](workflows/plan.md) | strong reasoning | high | `ready` → plan review, then implement on approval; `done` → monitor if babysitting, otherwise local report; `gaps` → fetch; `blocked` → terminal report; `handoff` → plan |
 | implement | [implement.md](workflows/implement.md) | balanced | medium | `ready` → verify; `refresh` → fetch; `blocked` → terminal report; `handoff` → implement |
 | verify | [verify.md](workflows/verify.md) | balanced | medium | `ready` → deliver; `gaps` → implement; `refresh` → fetch; `blocked` → terminal report; `handoff` → verify |
-| deliver | [publish.md](workflows/publish.md) | fast economical | low | `ready` → done; `done` → local report; `gaps` → implement; `refresh` → fetch; `blocked` → terminal report; `handoff` → deliver |
+| deliver | [publish.md](workflows/publish.md) | fast economical | low | `ready` or `done` → monitor if babysitting, otherwise local report; `gaps` → implement; `refresh` → fetch; `blocked` → terminal report; `handoff` → deliver |
+| monitor (babysitting only) | [monitor.md](workflows/monitor.md) | fast economical | low | `refresh` → fetch; `handoff` → monitor; `done` → scoped handoff; `blocked` → factual report |
 
 ## Comment-plan approval gate
 

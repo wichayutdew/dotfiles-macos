@@ -25,7 +25,7 @@ Before a GitHub inline write, the script refreshes the review and all existing a
 
 Do not edit the approved `actions.json` or post anything outside it; a changed action returns to the review gate. Treat `conflict`, `not-found-after-post`, `readback-unavailable` and `skipped-after-failure` ledger entries as unconfirmed. Record the script's ledger (type, discussion/note/comment ID, status) and any approved `generic-comment` reason in the checkpoint.
 
-Return the MR URL, reviewed SHA, findings requiring changes, outstanding evidence requests, proof references and confirmed discussion/note IDs to iteration. Reassess the current MR and its evidence after iteration responds.
+Return the MR URL, reviewed SHA, required changes, optional nits, outstanding evidence requests, proof references and confirmed discussion/note IDs to the requester. For factory reviews, attach this verdict to the matching story and MR in the work handoff so author-side follow-up can act on it. Reassess current code and proof on re-review.
 
 `ready`: every approved publication action is confirmed. Report the quality verdict separately from publication status.
 `handoff`: transient failure.

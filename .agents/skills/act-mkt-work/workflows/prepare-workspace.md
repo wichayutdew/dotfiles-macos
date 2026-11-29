@@ -10,7 +10,7 @@ For a new task, use the captured `workspace.launchDirectory`, ticket-ID-or-summa
 python3 /absolute/skill/scripts/task-workspace.py /absolute/approved-workspace.json
 ```
 
-Each `primary` or `editable` entry becomes a linked branch worktree at its recorded cwd. A verified local checkout supplies Git storage without switching it; missing clones are acquired under `<root>/.sources/<name>`. References remain read-only at pinned revisions. Register newly created backing clones and worktrees with the shipped cleanup helper. Keep partial resources and their ledger on failure; do not delete them or overwrite conflicts to retry.
+Each `primary` or `editable` entry becomes a linked branch worktree at its recorded cwd. For multiple slices in one repository, bind their distinct names, paths and branches to the same verified backing checkout via `primaryCheckout` (use its existing discovery clone when needed). Verify each starts at its approved base or recorded recovery head. The implement stage advances a clean stacked child to its verified parent commit once available. A verified local checkout supplies Git storage without switching it; missing clones are acquired under `<root>/.sources/<name>`. References remain read-only at pinned revisions. Register newly created backing clones and worktrees with the shipped cleanup helper. Keep partial resources and their ledger on failure; do not delete them or overwrite conflicts to retry.
 
 For an explicitly approved existing context, validate actual paths, origins, branches, base/HEAD and relevant prior edits manually and retain them in place; do not force a different layout. Preserve dirty dependency work, and do not silently replace it with the clean remote base.
 

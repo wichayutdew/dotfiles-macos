@@ -3,7 +3,7 @@
 Lead with a one-sentence outcome. Use compact tables for acceptance criteria, tasks, validation and risks; short bullets for remaining details. Include an overall architecture and data-flow Mermaid diagram or picture. Keep every required field and machine-readable block in this saved artifact; link supporting evidence instead of repeating it. Present the acceptance criteria, architecture/data-flow visual, TDD overview bullets, separate E2E verification methods list and exact decision in the review conversation; the execution appendix is supporting detail, not the review surface.
 
 ## Goal/Acceptance Criteria
-<Current requested outcome and observable completion criteria, including relevant conditions and affected consumers.>
+<Requested story, epic or direct requirement and its observable completion criteria. For an epic, map each criterion to its children, MR slices, dependencies, verification evidence and applicable launch prerequisites.>
 
 ## Flow
 <Required overall architecture and data-flow Mermaid diagram or picture showing relevant entry points, components, interfaces/dependencies, data stores where applicable, and data movement through the affected path. If Mermaid cannot render, include a picture; prose or task dependencies alone do not replace this visual.>
@@ -56,6 +56,8 @@ Lead with a one-sentence outcome. Use compact tables for acceptance criteria, ta
 
 ```yaml
 workspace: {launchDirectory: <absolute-invoking-cwd>, workId: <ticket-id-or-short-summary>, workIdSource: <tracker-or-summary>, root: <launchDirectory/workId>}
+scope: {kind: <direct|story|epic>, source: <requirement or tracker identity>}
+delivery: [<in-scope story/criterion, slice and workspace entry, target, dependencies, checks and external prerequisites>]
 repositories:
   - {name: <unique-name>, role: primary, origin: <url>, primaryCheckout: <existing-clone-or-null>, cwd: <root/name>, baseBranch: <branch>, baseHead: <sha>, sourceBranch: <branch>}
   - {name: <unique-name>, role: editable, origin: <url>, primaryCheckout: <existing-clone-or-null>, cwd: <root/name>, baseBranch: <branch>, baseHead: <sha>, sourceBranch: <branch>}
