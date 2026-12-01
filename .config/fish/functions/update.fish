@@ -9,7 +9,7 @@ function update --description 'Upgrade Homebrew packages, mise tools, and skills
 
         set -l args upgrade
         if test $manager = npx
-            set args skills update
+            set args skills update --global --yes
         end
 
         printf '\n==> %s %s\n' $manager (string join ' ' $args)
