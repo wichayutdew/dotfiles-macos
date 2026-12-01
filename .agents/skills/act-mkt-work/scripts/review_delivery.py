@@ -1,0 +1,213 @@
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+from urllib.parse import quote, urlsplit
+
+from host_cli import HostAPI, HostError
+from task_context import digest, locked, read_json, write_json
+
+
+def validate(data):
+    if not isinstance(data, dict) or data.get('kind') not in ('gitlab', 'github'):
+        raise ValueError('kind must be gitlab or github')
+    allowed = {'kind', 'host', 'sourceProject', 'targetProject', 'sourceBranch', 'targetBranch', 'expectedHeadSha', 'expectedTargetSha', 'title', 'description', 'draft'}
+    if set(data) - allowed:
+        raise ValueError('unknown publication fields: ' + ', '.join(sorted(set(data) - allowed)))
+    for key in ('host', 'sourceProject', 'targetProject', 'sourceBranch', 'targetBranch', 'expectedHeadSha', 'title'):
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            raise ValueError(f'{key} required')
+    for field in ('sourceProject', 'targetProject'):
+        parts = data[field].split('/')
+        if len(parts) < 2 or any(not re.fullmatch(r'[A-Za-z0-9_.-]+', part) or part in ('.', '..') or part.startswith('-') for part in parts):
+            raise ValueError('invalid repository path')
+        if data['kind'] == 'github' and len(parts) != 2:
+            raise ValueError('GitHub requires owner/repository')
+    for field in ('sourceBranch', 'targetBranch'):
+        if any(ord(character) < 32 for character in data[field]):
+            raise ValueError('branch contains a control character')
+    for field in ('expectedHeadSha', 'expectedTargetSha'):
+        if field in data and not re.fullmatch(r'(?:[a-f0-9]{40}|[a-f0-9]{64})', data[field]):
+            raise ValueError(f'{field} must be a full SHA')
+    if not re.fullmatch(r'(?:Draft: )?(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^\n]+\))?!?: [^\n]+', data['title']):
+        raise ValueError('title must be a Conventional Commit title')
+    if not isinstance(data.get('description', ''), str) or not isinstance(data.get('draft', True), bool):
+        raise ValueError('invalid description or draft flag')
+    return data
+
+
+def project_path(kind, project):
+    return 'projects/' + quote(project, safe='') if kind == 'gitlab' else 'repos/' + project
+
+
+def resolve(api, project):
+    root = project_path(api.kind, project)
+    row = api.request(root)
+    name = row.get('path_with_namespace' if api.kind == 'gitlab' else 'full_name')
+    url = row.get('web_url' if api.kind == 'gitlab' else 'html_url', '')
+    if not isinstance(name, str) or name.lower() != project.lower() or urlsplit(url).netloc.lower() != api.host:
+        raise ValueError('host/project metadata does not match approved identity')
+    return row
+
+
+def branch_head(api, project, branch):
+    root = project_path(api.kind, project)
+    if api.kind == 'gitlab':
+        row = api.request(root + '/repository/branches/' + quote(branch, safe=''))
+        if row.get('name') != branch:
+            raise ValueError('branch identity mismatch')
+        return row['commit']['id']
+    row = api.request(root + '/git/ref/heads/' + quote(branch, safe=''))
+    if row.get('ref') != 'refs/heads/' + branch or row.get('object', {}).get('type') != 'commit':
+        raise ValueError('branch identity mismatch')
+    return row['object']['sha']
+
+
+def matches(api, row, data, source, target):
+    if api.kind == 'gitlab':
+        return (row.get('source_project_id'), row.get('target_project_id'), row.get('source_branch'), row.get('target_branch')) == (
+            source['id'], target['id'], data['sourceBranch'], data['targetBranch'])
+    head, base = row.get('head') or {}, row.get('base') or {}
+    return ((head.get('repo') or {}).get('full_name', '').lower(), (base.get('repo') or {}).get('full_name', '').lower(), head.get('ref'), base.get('ref')) == (
+        data['sourceProject'].lower(), data['targetProject'].lower(), data['sourceBranch'], data['targetBranch'])
+
+
+def verify_review(api, row, data, source, target):
+    if not matches(api, row, data, source, target):
+        raise ValueError('review source/target identity mismatch')
+    state = row.get('state')
+    if state not in ('opened', 'open') or row.get('merged'):
+        raise ValueError('matching review is closed or merged; refresh scope')
+    sha = row.get('sha') if api.kind == 'gitlab' else (row.get('head') or {}).get('sha')
+    if sha != data['expectedHeadSha']:
+        raise ValueError('review head moved; refresh evidence')
+
+
+def verify_creation(api, row, data):
+    title = data['title']
+    if api.kind == 'gitlab' and data.get('draft', True) and not title.startswith('Draft: '):
+        title = 'Draft: ' + title
+    expected = data.get('description', '')
+    observed = row.get('description' if api.kind == 'gitlab' else 'body', '')
+    bodies = [expected]
+    if getattr(api, 'proxy', False):
+        bodies.append(expected.rstrip() + '\n\n> ✅ _Done by CodeMaster_')
+    if row.get('title') != title or observed not in bodies:
+        raise ValueError('created review content differs from approved payload')
+    if api.kind == 'github' and row.get('draft') is not data.get('draft', True):
+        raise ValueError('created review draft state differs from approved payload')
+
+
+def upsert(data, api, journal, apply=False):
+    validate(data)
+    prior = read_json(journal) if journal and Path(journal).exists() else None
+    if prior and prior.get('intent') != digest(data):
+        raise ValueError('journal belongs to another publication intent')
+    source, target = resolve(api, data['sourceProject']), resolve(api, data['targetProject'])
+    if branch_head(api, data['sourceProject'], data['sourceBranch']) != data['expectedHeadSha']:
+        raise ValueError('source head moved; refresh evidence')
+    if data.get('expectedTargetSha') and branch_head(api, data['targetProject'], data['targetBranch']) != data['expectedTargetSha']:
+        raise ValueError('target head moved; refresh stack')
+    target_root = project_path(api.kind, data['targetProject'])
+    collection = '/merge_requests' if api.kind == 'gitlab' else '/pulls'
+    rows = api.pages(target_root + collection + '?state=all')
+    found = [row for row in rows if matches(api, row, data, source, target)]
+    if len(found) > 1:
+        raise ValueError('multiple matching reviews; reconcile before publication')
+    if found:
+        number = found[0]['iid' if api.kind == 'gitlab' else 'number']
+        row = api.request(target_root + collection + '/' + str(number))
+        verify_review(api, row, data, source, target)
+        if prior and prior.get('status') == 'uncertain':
+            verify_creation(api, row, data)
+        result = {'status': 'existing', 'number': number, 'url': row['web_url' if api.kind == 'gitlab' else 'html_url'], 'sha': data['expectedHeadSha']}
+        if apply:
+            write_json(journal, {'intent': digest(data), 'status': 'confirmed', 'result': result})
+        return result
+    if prior and prior.get('status') in ('uncertain', 'confirmed'):
+        raise ValueError('prior publication not reconciled; do not create another review')
+    if not apply:
+        return {'status': 'would-create', 'intent': digest(data)}
+    if api.kind == 'gitlab':
+        payload = {'source_branch': data['sourceBranch'], 'target_branch': data['targetBranch'], 'target_project_id': target['id'],
+                   'title': ('Draft: ' if data.get('draft', True) and not data['title'].startswith('Draft: ') else '') + data['title'],
+                   'description': data.get('description', ''), 'squash': True, 'remove_source_branch': True}
+        endpoint = project_path(api.kind, data['sourceProject']) + collection
+    else:
+        owner, name = data['sourceProject'].split('/')
+        payload = {'head': owner + ':' + data['sourceBranch'], 'head_repo': name, 'base': data['targetBranch'],
+                   'title': data['title'], 'body': data.get('description', ''), 'draft': data.get('draft', True)}
+        endpoint = target_root + collection
+    if branch_head(api, data['sourceProject'], data['sourceBranch']) != data['expectedHeadSha']:
+        raise ValueError('source head moved during publication')
+    if data.get('expectedTargetSha') and branch_head(api, data['targetProject'], data['targetBranch']) != data['expectedTargetSha']:
+        raise ValueError('target head moved during publication')
+    write_json(journal, {'intent': digest(data), 'status': 'uncertain'})
+    created = api.request(endpoint, 'POST', payload)
+    number = created['iid' if api.kind == 'gitlab' else 'number']
+    row = api.request(target_root + collection + '/' + str(number))
+    verify_review(api, row, data, source, target)
+    verify_creation(api, row, data)
+    result = {'status': 'created', 'number': number, 'url': row['web_url' if api.kind == 'gitlab' else 'html_url'], 'sha': data['expectedHeadSha']}
+    write_json(journal, {'intent': digest(data), 'status': 'confirmed', 'result': result})
+    return result
+
+
+def render_evidence(data):
+    def cell(value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError('evidence fields must be nonempty strings')
+        return value.strip().replace('|', '\\|').replace('\n', '<br>')
+    rows = data.get('scenarios')
+    if not isinstance(rows, list) or not rows:
+        raise ValueError('at least one scenario required')
+    result = [f"Revision: {cell(data.get('revision'))} · Environment: {cell(data.get('environment'))}", '', '| Scenario | Result |', '| --- | --- |']
+    for row in rows:
+        if row.get('status') not in ('passed', 'failed', 'pending', 'unverified', 'waived'):
+            raise ValueError('invalid scenario status')
+        observation = cell(row.get('observed'))
+        proof = cell(row.get('evidence')) if row.get('evidence') else ''
+        if row['status'] in ('passed', 'failed') and not proof:
+            raise ValueError('executed scenarios require evidence')
+        result.append(f"| {cell(row.get('scenario'))} | {row['status']}: {observation}" + (f'<br>{proof}' if proof else '') + ' |')
+    return '\n'.join(result) + '\n'
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Reconcile/create an approved review or render recorded scenario evidence.')
+    parser.add_argument('command', choices=['upsert', 'prepare', 'render-evidence'])
+    parser.add_argument('--input', required=True, type=Path)
+    parser.add_argument('--journal', type=Path)
+    parser.add_argument('--approval', type=Path)
+    parser.add_argument('--apply', action='store_true')
+    args = parser.parse_args()
+    data = read_json(args.input)
+    if args.command == 'render-evidence':
+        print(render_evidence(data), end='')
+        return
+    validate(data)
+    if args.command == 'prepare':
+        print(json.dumps({'digest': digest(data), 'publication': data}, indent=2))
+        return
+    if args.apply:
+        if not args.journal or not args.approval:
+            parser.error('--apply requires --journal and --approval')
+        approval = read_json(args.approval)
+        if approval.get('digest') != digest(data) or not approval.get('evidence'):
+            raise ValueError('approval does not match the publication payload')
+    api = HostAPI(data['kind'], data['host'])
+    if args.apply:
+        with locked(args.journal):
+            result = upsert(data, api, args.journal, True)
+    else:
+        result = upsert(data, api, args.journal)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, KeyError, TypeError, HostError) as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(3)

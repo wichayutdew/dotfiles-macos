@@ -1,50 +1,39 @@
 # Stage: deliver
 
-Use the invoking request and complete source evidence, inline or through the evidence references defined in SKILL.md.
+Execute only the verified approved contract via [host CLI](../generic/host-cli.md). Reconcile actual state before each mutation: review/source identity and SHA, recorded editable paths/dirty baseline, existing actions/replies. Keep fork source push identity distinct from target review identity. Reply/evidence-only standalone delivery uses pinned inspection and current native identities without requiring a worktree. Never deliver edits from launch/backing/reference checkouts.
 
----
+Reuse confirmed IDs. After timeouts, inspect remote state before retrying; an absent response does not prove failure. Preserve uncertain actions and stop writes when readback is unavailable/ambiguous. External source movement returns `refresh`. Closed/merged entries stop obsolete delivery and stale success replies; independent active entries continue. New feedback belongs in a new planning delta.
 
-Execute only the verified approved delivery contract. Use `glab`/`gh` per [Host CLI](../generic/host-cli.md).
+## Code delivery
 
-Input: `the invoking request`
-Approved plan: `the approved artifact and its approval evidence`
-Ledger: `{{last.summary}}`
+Follow approved dependency order, retaining per-repository commit/push/CI results. Cross-repository claims wait for all prerequisites.
 
-## Reconcile before each mutation
-
-For every approved review/repository action, read current review state, source origin/branch/SHA, inherited workspace/root/cwd and existing replies. Validate the same recorded recovered or approved standalone paths and dirty baselines; do not deliver code from the launch checkout, backing clones or `reference` repositories. Reply-only or evidence-only standalone delivery uses the canonical hosted review identity and any applicable discussion ID after validating its pinned inspection evidence and requires no editable worktree. Keep fork source push identity distinct from target review identity. Reuse our confirmed commit/push/reply IDs. After a timeout, inspect remote state before retrying; a missing response is not proof the write failed. Match each action by native identity and approved body/marker. If readback is unavailable or ambiguous, retain the unconfirmed action and stop writes until reconciled.
-
-If another contributor advanced the source, return `refresh` without overwriting it. If a review was externally merged/closed, stop obsolete code and evidence delivery for that entry and report its completed/undelivered actions; do not post stale success replies. Continue independent approved actions for other active reviews. Newly arrived feedback is an unapproved delta for the next plan, not permission to expand this delivery.
-
-## Code-changing delivery
-
-Execute code-changing actions per repository/review in the approved dependency order, recording separate commit/push/CI IDs. A reply claiming a fix across repositories waits for all its required delivery evidence.
-
-1. In the recorded editable cwd, confirm repository-qualified scoped paths against its dirty baseline. Stage only authorized paths, create that repository’s approved commit subject only if no compliant commit exists, and non-force-push its existing review source branch to its verified source origin only when authorized. Stage exact approved paths; never sweep nested workspace resources into a broad `git add`. Read back the remote SHA.
-2. Wait for required CI for that published source with `bash scripts/ci-wait.sh <gitlab|github> <host> <project> <published-sha> [--mr <iid>]`, including required downstream jobs. For a merged-result pipeline, verify its association to the current source and record both source SHA and synthetic merge-result SHA. An older green pipeline is not evidence.
-3. Return `handoff` while CI runs. Return `gaps` on failing required jobs with actual job evidence; fix and rerun relevant local checks before repushing. Missing required checks are a gap; inaccessible evidence is a blocker. Explicit waivers remain limitations, never green results.
+1. In the recorded editable cwd, stage exact authorized paths against the dirty baseline. Create the approved commit only if no compliant commit exists. Non-force-push the existing source branch to its verified source origin when authorized; read back SHA. Never sweep nested resources into broad staging.
+2. Observe required checks with `bash scripts/ci-wait.sh <gitlab|github> <host> <project> <published-sha> [--mr <iid>] --timeout 0`, including downstream jobs. Associate merged-result pipelines with current source and retain both source/synthetic SHAs; older green pipelines are insufficient.
+3. Running CI returns `handoff`; failed/missing required jobs return `gaps` with evidence. Fix and rerun local checks before repushing. Inaccessible required evidence blocks; waivers remain limitations, not green results.
 
 ## Evidence and replies
 
-After any required code delivery and checks, carry out approved evidence actions against the current hosted SHA. Reconcile existing uploads and description content before writing. For an approved description update, reuse the existing `<!-- ai-only-start -->` and `<!-- ai-only-end -->` pair. If absent, insert a single pair under the existing test-results heading if available, otherwise append it. Preserve the title, template, text outside the markers and other scenarios already recorded. Stop on ambiguous or malformed markers. Record each scenario and observed result in the two-column `Scenario` / `Result` table with reviewer-accessible proof in the result cell. Read back the changed section and verify evidence access before claiming delivery.
+Reconcile approved uploads/current proof. For a description change, prepare the complete two-column `Scenario` / `Result` table preserving prior scenarios and accessible links, then run:
 
-Post only the still-missing approved replies whose native parent IDs match and whose claims are true. Read back each reply ID/body and final remote SHA. If the source moved, refresh before claiming current-head success.
+```bash
+bash scripts/update-managed-region.sh <kind> <host> <project> <iid> <content.md> --dry-run
+```
 
-Evidence-only, reply-only and decline-only contracts do not stage, commit, push or wait for unrelated CI. Local-only/no-commit contracts skip prohibited delivery actions and report the verified local result.
+Apply the approved result without `--dry-run`; use `--under-heading <existing-test-heading>` for a new region there. The helper rejects ambiguous markers, preserves outside text and verifies readback. Confirm evidence access before claiming delivery.
 
-For GitHub, use the existing review-comment reply capability for inline threads; general comments use the general PR-comment capability with the approved reference. For GitLab, reply within the verified existing discussion when it supports replies. For a verified standalone note without a replyable discussion, use an approved general MR note referencing the original note ID. If the approved reply type differs from the verified target, return `refresh` before writing. Use the host CLI for these replies; MCP is a fallback only when the CLI is missing or unauthenticated. Never force-push, resolve threads, approve or merge.
+Publish exact native-parent actions under [reply delivery](../generic/reply-delivery.md): `python3 scripts/publish_replies.py <actions.json> --apply --approved-sha256 <approved-digest>`. Preserve its journal and checkpoint confirmed IDs. Identity/parent/marker and uncertain-POST reconciliation belong to that helper; you remain responsible for truthful claims, prerequisite checks and approved wording. Changed reply type/claim returns `refresh`.
 
-`ready`: every authorized operation is read back; code delivery includes matching pushed SHA and current-source required CI results/explicit waivers; each approved hosted reply has a confirmed ID and each approved evidence update has verified readback; no unrelated paths were staged/committed.
-`gaps`: local mismatch or required check fails/is missing; return evidence to implement.
-`refresh`: external source movement or changed contract requires fetch/plan reconciliation.
-`done`: no active delivery remains; report the actual per-review completed/undelivered ledger without obsolete delivery. A merged/closed entry alone does not end independent approved active entries. On either `ready` or `done`, a babysitting request continues to monitor the selected endpoint.
-`handoff`: CI running, transient failure or pending readback; retain per-action state.
-`blocked`: commit scope, identity, authority or remote state cannot be reconciled safely.
+Evidence/reply/decline-only contracts do not stage, commit, push or wait for unrelated CI. Respect local-only/no-commit restrictions. Never force-push, resolve, approve or merge.
+
+`ready`: every authorized action read back, matching pushed SHA/required CI or explicit waivers, and no unrelated staged changes. `gaps`: local mismatch or failed/missing required check. `refresh`: changed source/contract. `done`: no active delivery, reporting actual completed/unconfirmed/undelivered entries. `handoff`: running CI/transient failure/pending readback. `blocked`: unreconciled scope, identity, authority or remote state. Babysitting continues to monitor after ready/done.
 
 ## Required response
 
 # Completed
-<updated canonical task-context path, same inherited workspace/root/manifest/cleanup ledger and per-repository heads/dirty state; per-review commit/push/CI/reply IDs and readbacks, or verified local-only result; for re-review, canonical MR, current hosted SHA, addressed actions, tested revision and evidence links, with any outstanding findings or proof gaps. Identify local-only or unconfirmed evidence explicitly>
+
+updated canonical checkpoint, actual workspace state, per-review delivery IDs/readbacks or local-only result; re-review handoff with MR/current SHA, addressed actions, tested revision/proof and outstanding findings. Label unconfirmed/local-only evidence explicitly.
 
 # Remaining
-<exact pending CI/actions or blocker, or None.>
+
+exact CI/actions/blocker, or None.

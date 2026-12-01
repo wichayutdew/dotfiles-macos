@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Replaces ONLY the interior of the single <!-- ai-only-start --> / <!-- ai-only-end --> pair in an open MR/PR description.
-# Prints {before, after, changed}; reads the description back after writing.
-# Exit: 0 ok (or unchanged), 3 malformed/unsafe, 4 readback mismatch, 11 merged/closed.
 set -euo pipefail
+helper_dir=$(cd "$(dirname "$0")" && pwd)
 kind=${1:?}; host=${2:?}; project=${3:?}; iid=${4:?}; content=${5:?}; shift 5
 dry=
 heading=
@@ -18,23 +16,21 @@ done
 S='<!-- ai-only-start -->'; E='<!-- ai-only-end -->'
 if [ "$kind" = gitlab ]; then
   pid=$(jq -rn --arg p "$project" '$p|@uri'); url="projects/$pid/merge_requests/$iid"
-  get() { glab api --hostname "$host" "$url"; }
+  get() { python3 "$helper_dir/host_cli.py" gitlab "$host" "$url"; }
   st=$(get | jq -r .state); [ "$st" = opened ] || { echo "MR is $st" >&2; exit 11; }
   desc() { get | jq -j '.description // ""'; }
-  put() { jq -Rs '{description:.}' | glab api --hostname "$host" -X PUT "$url" -H 'Content-Type: application/json' --input - >/dev/null; }
+  put() { jq -Rs '{description:.}' | python3 "$helper_dir/host_cli.py" gitlab "$host" -X PUT "$url" -H 'Content-Type: application/json' --input - >/dev/null; }
 else
   url="repos/$project/pulls/$iid"
-  get() { gh api --hostname "$host" "$url"; }
+  get() { python3 "$helper_dir/host_cli.py" github "$host" "$url"; }
   st=$(get | jq -r 'if .merged then "merged" else .state end'); [ "$st" = open ] || { echo "PR is $st" >&2; exit 11; }
   desc() { get | jq -j '.body // ""'; }
-  put() { jq -Rs '{body:.}' | gh api --hostname "$host" -X PATCH "$url" --input - >/dev/null; }
+  put() { jq -Rs '{body:.}' | python3 "$helper_dir/host_cli.py" github "$host" -X PATCH "$url" --input - >/dev/null; }
 fi
 if ! before=$(desc && printf x); then
   echo "description unavailable" >&2; exit 3
 fi
 before=${before%x}
-# jq constructs the new value without normalizing any text outside the marker pair.
-# The sentinel protects terminal newlines from Bash command substitution.
 if ! after=$(jq -n -j --arg b "$before" --arg s "$S" --arg e "$E" --arg heading "$heading" --rawfile c "$content" '
   def count($marker): if . == "" then 0 else split($marker) | length - 1 end;
   ($b | count($s)) as $ns | ($b | count($e)) as $ne |

@@ -1,12 +1,19 @@
 # Create the approved backlog
 
-Read the approval and current draft from the checkpoint. Require explicit approval for the items, hierarchy, directed blocker links or fallback, and destination before the first mutation.
+Require the exact creation approval from [review](../generic/approval-review.md). Follow the [CLI/adapter contract](../references/backlog-cli.md); verify real tracker capabilities rather than assuming an installed production adapter.
 
-1. Verify the selected tracker, workspace/team/project, supported types, fields and approved relationship representation. If the mapping is unavailable, return the affected scope to refinement.
-2. Reconcile matching items and previous attempts. Reuse items confirmed as this draft's prior creations or explicitly selected by the user. A similar title alone does not authorize updating or reparenting an existing item. Resolve likely duplicates before creating replacements.
-3. Reuse the confirmed parent. Create it only if reconciliation establishes it is missing. Create each missing approved story under the confirmed parent ID. Record each returned ID/URL immediately against its draft label. Read back the parent title, feature flow, acceptance paths and launch criteria. For each story, verify its exact title, destination, parent and four sections. Map **Repositories**, **Scope / goal**, and **Things to do** to the description in order. Map **Acceptance criteria** to the dedicated field when supported or the fourth description section otherwise. Compare the saved prerequisites, expected results and proof with the approved draft.
-4. Once both endpoint IDs are known, reconcile each approved “A blocks B” against the tracker's actual relations. Check native type and direction from the documented endpoint semantics. The same link may appear as “B is blocked by A” on B. If a reverse-direction link exists, pause that relationship and retain the existing link until the user approves a correction. Otherwise reuse the matching link or create it once if missing, then verify both IDs and direction. For an approved fallback, read the agreed location and reuse the matching reference with the confirmed ID. Write only a missing reference and verify it by readback. Resolve draft references in approved item content using the confirmed mapping.
-5. Persist item and relationship results, including any pending or ambiguous writes, in the breakdown fields of `<workspace.root>/.task-context.json` after each action. After a timeout or restart, read back the relevant item or both endpoints before retrying a missing write. Retain ambiguous actions if the tracker cannot establish their outcome. Preserve verified items and links; never roll them back automatically.
-6. Hand off the verified epic and story identities, dependency directions, launch criteria and any remaining work, with the absolute task root, context path and plan/draft references. Completion requires verification of every approved item and relationship, including the agreed fallback where applicable. A partial backlog can resume from its recorded IDs.
+```bash
+python3 "$SKILL_ROOT/scripts/backlog.py" prepare --draft "$TASK_ROOT/breakdown.json" --approval "$TASK_ROOT/approval.json" --journal "$TASK_ROOT/backlog-journal.json"
+```
 
-Approval covers the reviewed content, relationships, destination and metadata. New requirements or material changes return to refinement and approval. Retry transient failures with bounded backoff. Report persistent access or capability failures and the affected items or relationships.
+Prepare once; continuations reuse the journal. Use a verified argument-array adapter's `run`, or the contract's native MCP receipt sequence. Keep uncertain writes recorded before mutation and independently read back exact approved content/destination. Same-title matches are insufficient. Never discard confirmed IDs or retry an ambiguous write without reconciliation.
+
+Native blocker type/direction must match discovery; an existing reverse link blocks that action. Use only approved reference fallbacks. Unsupported mappings and ambiguous outcomes remain blockers; retry transient failures boundedly through the same journal. Scope changes return to affected approval; the CLI rejects changed digests.
+
+Checkpoint after each action, preserving investigation state, then inspect:
+
+```bash
+python3 "$SKILL_ROOT/scripts/backlog.py" status --draft "$TASK_ROOT/breakdown.json" --journal "$TASK_ROOT/backlog-journal.json"
+```
+
+Hand off verified epic/story links, directed relationships, launch criteria and remaining failures, plus root/context/plan/draft paths. Every approved action must be confirmed for completion; perform no unrelated publication, implementation, status changes or notifications.

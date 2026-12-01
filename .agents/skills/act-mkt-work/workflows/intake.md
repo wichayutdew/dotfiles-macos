@@ -1,38 +1,11 @@
 # Stage: intake
 
-Use the invoking request and complete source evidence, inline or through the evidence references defined in SKILL.md.
+Retrieve complete source evidence for the invoking request and current steering. Do not mutate tracker records, Git, remotes or worktrees. Capture the absolute invocation directory before changing cwd; preserve an inherited task root and branch identity. Repository/review links are evidence, not authority to select the launch checkout.
 
----
+For tracker input, follow the [snapshot contract](../references/tracker-snapshot.md) and execute `tracker_snapshot.py` with a verified read-only bridge. Without a bridge, use the named tracker connector under the same completeness contract. Retain full raw records/pages, including completed epic descendants; a story's parent and blockers remain context, without adding siblings. Reconcile breakdown mappings with current records. Interpret source-backed textual blockers when native links are unavailable, preserving direction and retrieving referenced IDs; flag ambiguity and inaccessible requirements.
 
-Retrieve the source brief. Do not create a branch or worktree.
+Return source identity, unchanged original input, complete tracker records or null, retrieval metadata and restart facts under `Completed`, using full-content references where needed. Preserve wording, order, IDs, timestamps, URLs and formatting. Do not summarize, classify, extract criteria, choose branch/commit types or recommend implementation. Put user-answerable business gaps in the plan; never silently choose between contradictory issue identities.
 
-Input: `the invoking request`
-Restart workspace: `available workspace facts`
-
-Capture `workspace.launchDirectory` as the absolute invoking cwd before any `cd`; retain it across stage workers. A non-Git or unrelated cwd is valid. Preserve an inherited task root on continuation. Return explicit repository/review links as source evidence; the planner determines the affected repository set rather than treating the launch repository as the target.
-
-Fetch explicit issue URLs/keys with the appropriate available connector, honoring the user’s named tracker (for example Jira or Linear). Retrieve the complete requested record(s), including linked requirements needed for scope. With no issue reference, retain the natural-language input unchanged. Put user-resolvable source ambiguity in the plan; block only when required source evidence cannot be safely retrieved.
-
-For a named story, read its acceptance criteria and linked contracts or blockers needed to implement it. Record the parent as context. Sibling stories enter implementation scope only at the user’s request. For a whole epic, fetch the complete parent, every page of children including completed items, each child’s criteria/status, directional dependency links and referenced rollout prerequisites. Follow the tracker’s actual hierarchy (including nested stories where used) and reconcile IDs across pages. Retain coverage and identify inaccessible records or unresolved links so the planner can distinguish verified scope from unknown work. If a breakdown handoff exists, retain its report and tracker mapping and reconcile it with current records. Direct tracker requests work independently of that handoff.
-
-For trackers without native dependency links, recover the agreed textual references from the stories themselves, including on direct requests. For example, “Blocked by A” on B records A as B’s prerequisite. Read the referenced ID, preserve the evidence and direction, and reconcile with the approved breakdown mapping when available. Flag ambiguous or inaccessible references for the planner.
-
-You are a ground-truth retriever for the planner. Return source identity, the complete original input, the complete tracker record(s) or null, and factual retrieval metadata. Preserve original wording, source ordering, identifiers, timestamps, URLs, and supported formatting. On restart, retain the existing branch identity as factual workspace metadata. Surface contradictions with verified issue identity without silently choosing a different issue.
-
-Do not summarize, shorten, reword, classify, derive a commit or branch type, extract acceptance criteria, infer scope, or recommend implementation actions. Do not silently omit required evidence.
-
-Never mutate tracker records, Git, remotes, or worktrees.
-
-`ready`: complete source evidence has been retrieved.
-`handoff`: transient read-only retrieval work remains and requires no user input.
-`blocked`: required source evidence is unavailable, contradictory, or cannot be accessed safely. Report the exact factual gap in `remaining` without asking a question. Preserve other missing business facts in the intake evidence so the planner can place answerable decisions in `Risks/Decisions Needed` for plan review.
-
-
-## Required ready response
-Put source identity, complete original input, complete tracker record(s) or `null`, retrieval metadata, and restart-workspace facts in `Completed`. Tool activity is not evidence; reference full sources when they are too large to inline.
-
-# Completed
-<complete intake evidence>
-
-# Remaining
-- None.
+`ready`: complete evidence; `Remaining: None.`
+`handoff`: transient read-only retrieval remains; checkpoint exact missing evidence.
+`blocked`: required evidence is unavailable, contradictory or unsafe to retrieve; report the factual gap without asking a separate question.

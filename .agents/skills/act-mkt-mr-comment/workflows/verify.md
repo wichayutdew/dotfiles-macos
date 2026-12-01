@@ -1,35 +1,23 @@
 # Stage: verify
 
-Use the invoking request and complete source evidence, inline or through the evidence references defined in SKILL.md.
+Check local work against approved verdicts and the reviewer's supported intent. Validate the recorded workspace/repository bindings, dirty progress and roles under [task workspace](../generic/task-workspace.md). Exclude edits from launch checkouts, backing clones and read-only references. Reply/evidence-only standalone work requires pinned inspection/current host identity, not an editable worktree.
 
----
+Reconcile every verdict/scoped change with the [plan](../generic/plan-template.md) and native reply contract. Each actionable hosted implement/decline needs one planned reply; already-addressed entries need current proof and no invented edit/reply.
 
-Check local work against each approved verdict and the reviewer's supported intent.
+Run approved checks in their repository cwd at relevant revisions/conditions, including dependent contract checks. Verify integrated fix groups, repository guidance, refactor callers and cited patterns. Reuse valid artifact/environment evidence; rerun checks invalidated by later edits or unresolved concerns. Mark results completed, pending, failed, unverified or waived with actual revision/environment.
 
-Input: `the invoking request`
-Approved plan: `the approved artifact and its approval evidence`
-Ledger: `{{last.summary}}`
+Inspect added lines for prohibited source/test comments. Each evidence result must demonstrate the approved scenario on the candidate revision, including unchanged-source cases. For API changes, check applicable executable requests and response fixtures. For UI/save changes, exercise the browser flow and actual download content/format; serialization tests alone do not prove saving. Record native-dialog limits and explicit waivers.
 
-Validate the recorded absolute workspace root and all applicable repository cwd/origin/role/branch/base/head bindings; confirm the comment pass retained recovered work paths and dirty progress or used only explicitly approved standalone bindings. Reconcile verdicts, repository-qualified scoped paths, canonical review/native reply IDs and `publication.replies` with every actual affected worktree. Confirm read-only references are unchanged and that no launch-directory or backing-clone edits entered the fix. For a reply-only or evidence-only standalone task, validate the pinned inspection references and current hosted source/discussion identities; an editable manifest/worktree is not required. Require one planned reply for each actionable implement/decline verdict on a hosted comment and none for already-addressed entries. Already-addressed findings require current evidence, not an invented edit.
+Do not require delivery's commit/push/CI/replies yet. Preserve local-only/no-commit restrictions and carry observed proof plus authorized destination to delivery.
 
-Check prerequisites and affected contracts/consumers at the revisions and conditions relevant to each approved outcome. Run checks in each approved repository cwd, including dependent cross-repository contract checks. For a refactor, exercise affected callers and check the approved change against the cited repository pattern. Verify the integrated result against all fix groups and applicable repository guidance. Reuse valid evidence for the same artifact/environment; rerun checks invalidated by later edits or unresolved concerns. Label checks completed, pending, failed, unverified or waived and retain the actual artifact/revision/environment checked.
-
-Inspect the added lines for source or test comments. Verify that each requested result demonstrates the scenario on the candidate revision, including when the source is unchanged. Carry the checked artifact, scenario, observed result and planned evidence destination to delivery.
-
-Confirm actual command results and changed behavior using the appropriate test layer. For changed API contracts, check executable request examples/collections and response fixtures when applicable. For UI/save changes, exercise the browser flow and inspect actual download content/format; state native-dialog limits. Unit serialization checks alone do not prove the save flow. Preserve explicit test waivers as limitations.
-
-Do not require a commit, push, CI outcome or posted reply before delivery. Local-only/no-commit work is valid when explicitly requested; its delivery contract must not schedule those actions.
-
-`ready`: local verdicts/checks hold; preserve the delivery contract, per-repository branch/HEAD, inherited workspace manifest/cleanup ledger, changed paths and pending delivery operations.
-`gaps`: implementation or local checks fail; return exact evidence to implement.
-`refresh`: evidence, verdict/reply contract or source assumptions need refreshing through fetch/plan.
-`handoff`: checks are still running or a transient read failure prevents confirmation.
-`blocked`: corrupted workspace or required verification cannot be obtained safely.
+`ready`: local verdicts/checks hold; retain context, scoped changes and pending contract. `gaps`: implementation/check failure with exact evidence. `refresh`: changed evidence/verdict/reply/source assumptions. `handoff`: running checks/transient read failure. `blocked`: unsafe workspace or unavailable required verification.
 
 ## Required response
 
 # Completed
-<verification ledger and complete approved publication contract/reference, including no-action evidence and current workspace state>
+
+verification ledger, actual workspace state and full approved contract, including no-action evidence.
 
 # Remaining
-<exact verification work, or None.>
+
+exact verification work, or None.

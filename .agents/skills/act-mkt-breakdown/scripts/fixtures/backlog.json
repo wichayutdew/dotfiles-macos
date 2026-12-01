@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "sourceReport": {"reference": "fixture-report.md", "version": "fixture-v1"},
+  "destination": {"tracker": "fixture", "project": "DEMO"},
+  "hierarchy": {
+    "epicType": "Epic",
+    "storyType": "Story",
+    "parentField": "parent",
+    "descriptionField": "description",
+    "acceptanceCriteriaField": null
+  },
+  "identity": {"field": "labels"},
+  "relationship": {
+    "representation": "native",
+    "nativeType": "Blocks",
+    "prerequisiteRole": "outward",
+    "dependentRole": "inward"
+  },
+  "epic": {
+    "title": "Display cancellation terms",
+    "flow": "A traveller opens an offer and sees its cancellation terms before booking.",
+    "paths": [
+      {
+        "id": "P1",
+        "scenario": "Open an offer with refundable terms",
+        "expected": "The offer shows the API cancellation deadline",
+        "stories": ["S1", "S2"],
+        "check": {"name": "Offer cancellation journey", "location": "web staging"}
+      }
+    ]
+  },
+  "stories": [
+    {
+      "id": "S1",
+      "title": "[activity-search]Expose cancellation terms",
+      "sections": {
+        "Repositories": ["activity-search"],
+        "Scope / goal": ["Return the existing cancellation deadline with each offer."],
+        "Things to do": ["Add the deadline to the offer response contract."],
+        "Acceptance criteria": ["Request a refundable offer; capture its response and confirm the known deadline is present."]
+      }
+    },
+    {
+      "id": "S2",
+      "title": "[activities-web]Display cancellation terms",
+      "sections": {
+        "Repositories": ["activities-web"],
+        "Scope / goal": ["Display terms after prerequisite {{S1.id}} is available."],
+        "Things to do": ["Render the API cancellation deadline on the offer card."],
+        "Acceptance criteria": ["Open a refundable offer; capture the card showing the API deadline."]
+      }
+    }
+  ],
+  "dependencies": [
+    {"prerequisite": "S1", "dependent": "S2", "condition": "The offer contract exposes its cancellation deadline."}
+  ],
+  "questions": []
+}

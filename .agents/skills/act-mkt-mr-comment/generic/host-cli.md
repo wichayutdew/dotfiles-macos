@@ -1,44 +1,22 @@
-# Host CLI (GitLab `glab`, GitHub `gh`)
+# Host CLI
 
-Use the CLI for all PR/MR metadata, diffs, discussions, comments, MR/PR create/update and CI. Do not use GitLab/GitHub MCP tools; use MCP only when the needed CLI is missing or the preflight below confirms it is unauthenticated, and record why. Run shell helpers with `bash` and Python helpers with `python3`; they do not depend on the interactive shell.
+Use `glab` for GitLab and `gh` for GitHub. Helpers require Python 3; shell helpers also require Bash and jq. Use absolute helper paths, or run from this skill root without changing the inherited task root. Let the CLI use existing credentials; never extract or print tokens.
 
-## Preflight (once per run)
+`python3 scripts/host_cli.py <gitlab|github> <logical-host> user` checks access through the helper transport. If sandbox restrictions block access, retry this read-only check through the execution tool's authorized escalation mechanism; access denial is not evidence of missing authentication. A permitted MCP fallback is only for an unavailable or actually unauthenticated CLI; record why.
 
-- Run `glab auth status` to discover the configured GitLab endpoint and account; use `gh auth status --hostname <host>` for GitHub.
-- If sandbox restrictions prevent network access or hide existing credentials, retry the read-only authentication check outside the sandbox through the execution tool's approved escalation mechanism (for example, `sandbox_permissions: "require_escalated"`). A sandbox failure alone does not establish that the user needs to log in.
-- When authentication succeeds outside the sandbox, run subsequent authorized host CLI commands and required helper scripts/Git operations in that working environment. Escalation does not expand the task's scope or authorize remote writes beyond the existing publication contract.
-- If escalation is denied or unavailable, report that access restriction separately from authentication failure; do not bypass it through another tool. Request login only when the accessible environment confirms missing or invalid authentication (`glab auth login --hostname <verified-host>`). Keep network failures distinct from authentication failures.
-- Let the CLI use existing credentials; never extract, print, copy or persist tokens or dump the environment.
-- `python3`, `jq`, `git`, `rg` must be on `PATH`.
+`ACT_MKT_GITLAB_TRANSPORT=auto|proxy|direct` defaults to `auto`, detecting CodeMaster environment keys. Proxy mode uses the configured endpoint and requires `ACT_MKT_GITLAB_PROXY_HOST` (default `gitlab.agodadev.io`) to match the logical host. Never pass the upstream hostname or a hostname-prefixed repository through that proxy. Direct mode and GitHub bind `--hostname`. `ACT_MKT_HOST_TIMEOUT` sets each request timeout (default 60 seconds); writes use JSON stdin and are never retried blindly.
 
-## Addressing
-
-- Preserve the original PR/MR URL as the review identity. When a configured CodeMaster proxy serves a different GitLab hostname, verify the requested project's path and external URL through a read-only project metadata query before using that proxy; do not infer the mapping from authentication success alone.
-- Pass the verified host explicitly (`--hostname <host>` for `glab api`/`gh api`; `-R <host>/<project>` for `glab mr …`/`gh pr …`) where supported. If the CLI rejects a configured proxy's `host:port`, use its verified configured default or repository context and an explicit project API path; do not drop the port or substitute an unverified host.
-- GitLab API project id = URL-encoded full path: `jq -rn --arg p '<group/sub/repo>' '$p|@uri'`.
-- Paginate and merge: `glab api --paginate … | jq -s add`; `gh api --paginate … | jq -s add`.
-
-## Scripts
-
-Paths below are relative to the skill root containing `SKILL.md`. Use absolute helper paths or run stage commands from that root, not from `workflows/` or `generic/`. Changing helper cwd never changes the inherited task root.
-
-| Script | Use |
+| Command | Contract |
 | --- | --- |
-| `scripts/task-workspace.py` | validate an existing manifest with `--check`; prepare only approved standalone or recovered worktrees at recorded paths ([Task workspace](task-workspace.md)) |
-| `scripts/repo-sync.sh` | clone/fetch/pin dedicated inspection clones only; never repin an inherited editable worktree ([Local code access](local-code-access.md)) |
-| `scripts/cleanup-workspaces.py` | register/list/preview/delete workflow-created resources ([Cleanup](cleanup.md)) |
-| `scripts/ci-wait.sh` | poll the pipeline/checks for one SHA until terminal or timeout |
+| `python3 scripts/host_cli.py <kind> <host> <endpoint> [--paginate] [--array-key <key>]` | Read JSON, including complete paginated arrays. |
+| `bash scripts/fetch-mr.sh <url> <out>` | Evidence, source/target fork identities and `snapshot.json`, with revision recheck. |
+| `python3 scripts/review_snapshot.py delta <before.json> <after.json>` | Native-ID additions, changes, removals and revision/status changes; no semantic verdict. |
+| `python3 scripts/publish_replies.py <actions.json>` | Read-only reconciliation and exact action digest; see [reply delivery](reply-delivery.md). |
+| `python3 scripts/publish_replies.py <actions.json> --apply --approved-sha256 <digest>` | Native-parent replies with persistent journal and readback. |
+| `bash scripts/update-managed-region.sh <kind> <host> <project> <iid> <content.md> [--under-heading <heading>] [--dry-run]` | Preserve description text outside one managed region; content must include retained scenarios. |
+| `bash scripts/ci-wait.sh <kind> <host> <project> <sha> [--mr <iid>] --timeout 0` | One current-source CI observation; `2` means pending/missing/unverified. |
+| `python3 scripts/task-workspace.py … --check` | Validate inherited paths without creating resources; see [task workspace](task-workspace.md). |
+| `bash scripts/repo-sync.sh …` | Dedicated inspection clones only; see [local code access](local-code-access.md). |
+| `python3 scripts/cleanup-workspaces.py …` | Owned-resource tracking; see [cleanup](cleanup.md). |
 
-Exit codes shared by the scripts: `0` ok · `1` failed check/CI · `2` still running / timeout (→ `handoff`) · `3` unsafe or ambiguous state (→ `blocked`) · `10` head moved (→ `refresh`) · `11` merged/closed (retire that review entry; → `done` only when no active delivery remains).
-
-## Common commands
-
-| Need | GitLab | GitHub |
-| --- | --- | --- |
-| MR/PR JSON | `glab api --hostname H projects/<id>/merge_requests/<iid>` | `gh pr view <n> -R H/o/r --json …` |
-| Raw diff | `glab mr diff <iid> -R H/<project> --raw` | `gh pr diff <n> -R H/o/r` |
-| Find open MR for branch | `glab api --hostname H "projects/<id>/merge_requests?state=opened&source_branch=<b>"` | `gh pr list -R H/o/r --head <b> --json number,url,state` |
-| Create | `glab mr create -R H/<project> -s <src> -b <target> -t '<title>' -d "$(cat <body.md>)" -y` | `gh pr create -R H/o/r -H <src> -B <target> -t '<title>' -F <body.md>` |
-| Pipeline/checks | `bash scripts/ci-wait.sh gitlab H <project> <sha> [--mr <iid>]` | `bash scripts/ci-wait.sh github H o/r <sha>` |
-
-For GitLab `--mr`, report CI green only when the helper exits `0` for the requested source SHA. A different pipeline SHA is accepted only when the current MR pipeline list associates it with that MR and its synthetic merge commit has the requested source SHA as a parent. Exit `2` includes missing or unverifiable evidence; keep polling or hand off, and do not describe an older successful pipeline as current-head CI. Exit `10` means the MR head moved and requires a fresh snapshot.
+Exit codes: `0` confirmed; `1` failed checks or unconfirmed writes; `2` pending CI; `3` invalid/ambiguous input or host failure; `10` moved revision; `11` closed review. Use the environment's external-event callback when available; otherwise a bounded wait is permitted. GitLab merged-result CI requires current-MR pipeline association plus source-parent evidence; an older green pipeline never satisfies the check.

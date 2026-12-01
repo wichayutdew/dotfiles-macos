@@ -5,13 +5,14 @@
 #   merged-result SHA requires current-MR pipeline association and commit-parent evidence.
 # Exit: 0 success, 1 failed/canceled/required job not green, 2 still running or not found at timeout (-> handoff), 10 MR head moved.
 set -euo pipefail
+helper_dir=$(cd "$(dirname "$0")" && pwd)
 kind=${1:?}; host=${2:?}; project=${3:?}; sha=${4:?}; shift 4
 mr=""; timeout=2700; interval=90
 while [ $# -gt 0 ]; do case $1 in --mr) mr=$2;; --timeout) timeout=$2;; --interval) interval=$2;; *) echo "unknown $1" >&2; exit 3;; esac; shift 2; done
 deadline=$(( $(date +%s) + timeout ))
 
 if [ "$kind" = gitlab ]; then
-  pid=$(jq -rn --arg p "$project" '$p|@uri'); api() { glab api --hostname "$host" "$@"; }
+  pid=$(jq -rn --arg p "$project" '$p|@uri'); api() { python3 "$helper_dir/host_cli.py" gitlab "$host" "$@"; }
   while :; do
     verified=false; reason="pipeline not found"
     if [ -n "$mr" ]; then
@@ -25,18 +26,18 @@ if [ "$kind" = gitlab ]; then
       id=$(jq -r .id <<<"$p"); p=$(api "projects/$pid/pipelines/$id"); st=$(jq -r .status <<<"$p")
       pipeline_sha=$(jq -r '.sha // empty' <<<"$p")
       if [ "$pipeline_sha" = "$sha" ]; then
-        verified=true
+        verified=true; reason="pipeline source SHA verified"
       elif [ -n "$mr" ]; then
         reason="pipeline SHA differs from requested source SHA; merged-result association unverified"
         if [ "$(jq -r '.source // empty' <<<"$p")" = merge_request_event ] &&
            [ "$(jq -r '.ref // empty' <<<"$p")" = "refs/merge-requests/$mr/merge" ]; then
-          if associated=$(api "projects/$pid/merge_requests/$mr/pipelines?per_page=100" 2>/dev/null) &&
+          if associated=$(api --paginate "projects/$pid/merge_requests/$mr/pipelines?per_page=100" 2>/dev/null) &&
              jq -e --arg id "$id" --arg pipeline_sha "$pipeline_sha" \
                'any(.[]; (.id | tostring) == $id and .sha == $pipeline_sha)' <<<"$associated" >/dev/null; then
             if commit=$(api "projects/$pid/repository/commits/$pipeline_sha" 2>/dev/null) &&
                jq -e --arg pipeline_sha "$pipeline_sha" --arg sha "$sha" \
                  '.id == $pipeline_sha and ((.parent_ids // []) | index($sha) != null)' <<<"$commit" >/dev/null; then
-              verified=true
+              verified=true; reason="merged-result source parent verified"
             else
               reason="merged-result commit parent evidence unavailable or mismatched"
             fi
@@ -52,8 +53,8 @@ if [ "$kind" = gitlab ]; then
     [ "$(date +%s)" -lt "$deadline" ] || { jq -n --arg sha "$sha" --arg reason "$reason" --argjson verified "$verified" --argjson p "${p:-null}" '{sourceSha:$sha, pipelineSha:($p.sha // null), status:(if $p == null then "not-found" elif $verified then $p.status else "pending" end), pipelineStatus:($p.status // null), sourceVerified:$verified, verification:$reason, pipeline:$p}'; exit 2; }
     sleep "$interval"
   done
-  jobs=$(glab api --hostname "$host" --paginate "projects/$pid/pipelines/$id/jobs?per_page=100" | jq -s 'add // []')
-  bridges=$(glab api --hostname "$host" --paginate "projects/$pid/pipelines/$id/bridges?per_page=100" | jq -s 'add // []')
+  jobs=$(python3 "$helper_dir/host_cli.py" gitlab "$host" --paginate "projects/$pid/pipelines/$id/jobs?per_page=100" | jq -s 'add // []')
+  bridges=$(python3 "$helper_dir/host_cli.py" gitlab "$host" --paginate "projects/$pid/pipelines/$id/bridges?per_page=100" | jq -s 'add // []')
   if [ -n "$mr" ]; then
     m=$(api "projects/$pid/merge_requests/$mr")
     [ "$(jq -r .diff_refs.head_sha <<<"$m")" = "$sha" ] || { echo "MR head moved from $sha" >&2; exit 10; }
@@ -67,10 +68,12 @@ if [ "$kind" = gitlab ]; then
   rm -f /tmp/ci-wait.$$.json; exit $(( ok == 0 ? 0 : 1 ))
 
 elif [ "$kind" = github ]; then
-  api() { gh api --hostname "$host" "$@"; }
+  api() { python3 "$helper_dir/host_cli.py" github "$host" "$@"; }
   while :; do
-    runs=$(gh api --hostname "$host" --paginate "repos/$project/commits/$sha/check-runs?per_page=100" | jq -s '[.[].check_runs[]]')
-    stat=$(api "repos/$project/commits/$sha/status")
+    runs=$(python3 "$helper_dir/host_cli.py" github "$host" --paginate --array-key check_runs "repos/$project/commits/$sha/check-runs?per_page=100")
+    stat=$(api --paginate "repos/$project/commits/$sha/statuses?per_page=100" | jq '
+      reduce .[] as $s ({}; if has($s.context) then . else .[$s.context]=$s end) | [.[]] |
+      {statuses:.,state:(if any(.[]; .state=="failure" or .state=="error") then "failure" elif any(.[]; .state=="pending") or length==0 then "pending" else "success" end)}')
     pending=$(jq -n --argjson r "$runs" --argjson s "$stat" '([$r[] | select(.status!="completed")]|length) + (if ($s.statuses|length)>0 and $s.state=="pending" then 1 else 0 end)')
     found=$(jq -n --argjson r "$runs" --argjson s "$stat" '($r|length) + ($s.statuses|length)')
     { [ "$found" -gt 0 ] && [ "$pending" -eq 0 ]; } && break

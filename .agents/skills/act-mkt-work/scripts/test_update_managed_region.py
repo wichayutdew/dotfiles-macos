@@ -20,7 +20,7 @@ class TestSectionPlacement(unittest.TestCase):
         fake_cli = root / "glab"
         fake_cli.write_text('#!/bin/sh\ncat "$TEST_MR"\n')
         fake_cli.chmod(0o755)
-        self.env = dict(os.environ, TEST_MR=str(self.body), PATH=f"{root}:{os.environ['PATH']}")
+        self.env = dict(os.environ, ACT_MKT_GITLAB_TRANSPORT="direct", TEST_MR=str(self.body), PATH=f"{root}:{os.environ['PATH']}")
 
     def render(self, description):
         self.body.write_text(json.dumps({"state": "opened", "description": description}))

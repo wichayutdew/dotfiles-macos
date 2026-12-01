@@ -1,5 +1,5 @@
 # Plan the breakdown
 
-After reading the source report, save the working outline as `<workspace.root>/breakdown-plan.md` and record its absolute path in `.task-context.json`, preserving the investigation plan/report. Prepare this concise working outline using the [breakdown plan template](../generic/plan-template.md). Identify the report outcome/boundaries, candidate work grouping and dependencies, story-detail requirements, and the proposed tracker destination/hierarchy or missing decisions.
+Save `breakdown-plan.md` under the bound root using the [plan template](../generic/plan-template.md); checkpoint its absolute path while preserving investigation artifacts. Cover outcome/boundaries, candidate slices and dependencies, story requirements, tracker mapping and missing decisions.
 
-Do not create items or treat report acceptance as publication approval. Planning is always a step but does not need a separate approval round unless explicit user/AGENTS instructions require one; otherwise continue to the complete backlog draft, then refine it with the user until explicit creation approval. Update this plan when material feedback changes scope or grouping.
+Continue to the complete draft unless user/AGENTS instructions require a separate planning gate. Report acceptance is not creation approval. Update this outline when material feedback changes scope or grouping.

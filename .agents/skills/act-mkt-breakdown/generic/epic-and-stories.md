@@ -1,47 +1,28 @@
-# Epic and stories draft
+# Epic and story content
 
-Use the epic and story bodies below for the approved tracker items. Keep source, destination, hierarchy and approval details in the proposal. Use audience-accessible references. Include essential decisions in the item when a source is unavailable to its readers.
+Author [structured backlog JSON](../references/backlog-cli.md) and render its approval Markdown with `scripts/backlog.py render`. Keep source report/version, verified destination, hierarchy, selected metadata and relationship mapping in the proposal. Use accessible references; include essential decisions directly when readers cannot access a source.
 
-Source report: <canonical report reference and version>
-Creation destination: <tracker and workspace/team/project>
-Hierarchy: <actual supported parent/child object types proposed for approval>
+## Epic
 
-## Epic: <Short feature name>
+Give the outcome, scope and overall feature flow. Link relevant Figma design or use a short diagram/numbered journey. For each in-scope happy path and selected consequential outlier, specify the starting condition/action, observable result and covering stories. Cross-story checks name their contributing stories and execution location.
 
-### Overall feature flow
-Give the outcome, scope and overall journey. Link the relevant Figma design if it explains the end-to-end flow, or show a short flow diagram. Use a numbered flow if the tracker cannot render the diagram.
+Include report-supported launch prerequisites as acceptance checks: observable condition, responsible story or external owner, and inspectable pre-launch proof. Examples are a deployed API, an available app release or a configured flag with its intended initial state. Do not manufacture a standard checklist unrelated to the report.
 
-### Acceptance criteria
+## Stories
 
-| In-scope happy path or consequential outlier | Expected observable result | Covering story or cross-story E2E check |
-| --- | --- | --- |
-| <actor, condition and action> | <what the actor or system observes> | <story label or named journey check spanning stories> |
+Use stable `S1`, `S2`, … labels. Titles use `[repository/service]Short outcome` with at most ten outcome words; labels stay out of tracker titles. Multi-repository slices identify the primary owner in the prefix and all affected repositories in the body.
 
-Include every in-scope happy path and selected outliers from the report. For a cross-story check, identify the contributing stories and where that check will run.
+| Required section | Content judgment |
+| --- | --- |
+| Repositories | Every repository to change; entry points/contracts when helpful |
+| Scope / goal | Observable outcome, real prerequisites and relevant RFC decisions |
+| Things to do | Concrete changes for the working slice, including assigned security, capacity, flag or experiment decisions |
+| Acceptance criteria | E2E starting condition, UI/API/CLI/service action, expected observable result and evidence to capture |
 
-For each applicable launch prerequisite, add a check in these epic acceptance criteria. Name the observable condition, the story or external owner/dependency responsible, and what the user can inspect before launch. Examples include a deployed API version, an available app release, or a configured flag or experiment with its intended initial state. Include only prerequisites supported by the report.
+The CLI enforces four sections and renders them in this order. Acceptance criteria go to the verified dedicated field when supported, otherwise the fourth description section. Keep tracker metadata outside the story body.
 
-## S1: [<repository/service>]<Short feature outcome>
+## Dependencies and approval
 
-Use the owning repository or service and at most ten words after the closing bracket, e.g. `[activity-search]Expose cancellation terms`. For a multi-repository slice, put its primary owner in the prefix and all affected repositories in the body. S1 identifies the draft item and stays out of the tracker title.
+Add each real `prerequisite blocks dependent` once, with its reason. Parent membership or convenient execution order does not imply a blocker. The helper rejects cycles and unknown endpoints; judge the direction against the report and native tracker semantics. Show an explicit supported fallback and its limitations when native links are unavailable.
 
-### Repositories
-- Name each repository to change. Add an entry point or contract when it helps locate the work.
-
-### Scope / goal
-- State the observable outcome and any prerequisite, using a stable draft label or confirmed tracker ID. Include the relevant RFC decision or accessible reference here or next to the change it informs.
-
-### Things to do
-- List concrete changes for the working slice. Carry through security, capacity, flag or experiment decisions assigned to this story.
-
-### Acceptance criteria
-- Give each E2E scenario a starting condition, an action through the UI, API, CLI or service, the expected observable result, and the evidence to capture.
-
-Repeat these four sections once per story. Keep tracker metadata outside the story body.
-
-## Proposed blocker links
-
-List each real dependency once as `<prerequisite label/ID> blocks <dependent label/ID>`, with the condition that explains why. Parent membership and a convenient execution order alone imply no blocker link. Verify endpoints and direction against the report. Refine circular blockers before approval so the affected work has an executable order.
-
-## Questions and creation approval
-State unresolved report/backlog/destination decisions. Once resolved, state: "Approving this proposal authorizes creating exactly the epic/stories above with the listed metadata and relationships in <tracker and workspace/team/project>." Use the real destination, then submit the complete document through [conversation approval](approval-review.md). No work items have been created yet.
+Resolve outstanding content/destination questions, render the complete proposal, and follow [conversation approval](approval-review.md). Approval must cover the displayed content, metadata, provenance markers, hierarchy and relationships in the actual destination. Rendering and validation create no tracker items.

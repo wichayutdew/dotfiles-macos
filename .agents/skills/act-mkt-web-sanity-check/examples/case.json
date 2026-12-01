@@ -1,0 +1,12 @@
+{
+  "activityId": "123",
+  "offerId": "456",
+  "date": "2026-12-01",
+  "travellers": {
+    "adults": 1,
+    "children": 0
+  },
+  "fixtureSource": "Synthetic documentation only; replace with explicitly verified public IDs/URL",
+  "query": "Bangkok",
+  "homeUrl": "https://www.agoda.com/activities"
+}
