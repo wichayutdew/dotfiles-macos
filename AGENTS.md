@@ -29,11 +29,22 @@ Make the smallest coherent change, follow local conventions, and support claims 
 - New descriptions: use only verified repository or host template fields. If no template is available, create without supplying a description, read back the host-generated description, and edit only the workflow-owned marker region.
 - Existing PRs/MRs: preserve the title and text outside workflow-owned markers. Append a marker region if needed.
 
+## Software factory workflows
+
+Use the skill that matches the user's request, even when the user does not name it.
+
+- For implementation requests, use `act-mkt-work`. Once the merge request is open, use `act-mkt-mr-comment` to triage review feedback and iterate until the review is addressed.
+- When asked to review specific changes, use `act-mkt-mr-review`.
+- For investigation requests, use `act-mkt-investigate`.
+- When asked to break down an investigation into work items, use `act-mkt-breakdown`.
+
+Whenever the user raises a concern, repeats a request, corrects the agent, or offers a suggestion, use `act-mkt-iterative-improvement` alongside the current task. This applies throughout the session, including during declarative workflow steps.
+
 ## Skills and delegation
 
 - When explicitly asked to use a skill, read its `SKILL.md` and follow its sequence, gates, and deliverables. A passing mention is not an invocation.
 - Use subagents when independent work benefits from delegation and the active rules permit it.
-- During declarative workflow steps, do not launch subagents. Read only skills listed in the step YAML unless the user explicitly invokes another skill.
+- During declarative workflow steps, do not launch subagents. Read skills listed in the step YAML, skills explicitly invoked by the user, and `act-mkt-iterative-improvement` when the feedback rule above applies.
 
 ## Execution and communication
 
