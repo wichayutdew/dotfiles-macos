@@ -7,6 +7,8 @@ description: Review an assigned PR/MR directly or review a software factory stor
 
 Review assigned MRs directly from their linked requirements; no prior investigation, tracker epic or author checkout is required. For a story/epic, use the work handoff to cover its selected MRs and dependencies. Return per-MR advisory verdicts to the requester/author. Never approve, merge or resolve an MR.
 
+When `act-mkt-work` invokes this skill immediately after publishing an MR, use author-side mode: fetch the exact MR/head and complete the five-pillar findings, then return the local verdict, blocking findings, evidence requests and advisory notes to work. Do not draft or publish reviewer comments in this mode; work fixes its own findings and reruns review at the updated head. A separate user request to publish comments follows the normal plan and approval gate.
+
 ## Load and execute
 
 Read only the current stage and references needed for that operation, not every workflow or helper implementation. Execute shipped helpers directly; use their command contracts or `--help` for inputs. All resources are local to this package; no sibling installation is required. Run commands from the skill root or use absolute helper paths. Markdown links resolve from their containing document.
@@ -38,7 +40,7 @@ CI is context only: never poll it, wait for green or gate review/comment publica
 | Stage | Prompt | Model guidance | Thinking guidance | Outcomes |
 | --- | --- | --- | --- | --- |
 | fetch | [fetch.md](workflows/fetch.md) | fast economical | low | `ready` → review; `blocked` → terminal report; `handoff` → fetch |
-| review | [findings.md](workflows/findings.md) | strong reasoning | high | `ready` → plan; `gaps` → fetch; `blocked` → terminal report; `handoff` → review |
+| review | [findings.md](workflows/findings.md) | strong reasoning | high | `ready` → local verdict in author-side mode, otherwise plan; `gaps` → fetch; `blocked` → terminal report; `handoff` → review |
 | plan | [plan.md](workflows/plan.md) | fast economical | low | `ready` → plan review, then publish on approval; `done` → local verdict and outstanding items; `refresh` → fetch; `gaps` → review; `blocked` → terminal report; `handoff` → plan |
 | publish | [publish-approved.md](workflows/publish-approved.md) | fast economical | low | `ready` → done; `done` → local report; `refresh` → fetch; `blocked` → terminal report; `handoff` → publish |
 

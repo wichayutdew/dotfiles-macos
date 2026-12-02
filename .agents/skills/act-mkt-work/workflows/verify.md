@@ -8,7 +8,7 @@ For stacks, verify target ancestry and each feature's target-relative diff/check
 
 ## Real-entry-point evidence
 
-When feasible, run the changed service/CLI/browser flow: happy path and 1–2 relevant edge cases. Record revision including uncommitted changes, environment/setup, scenario/inputs, expected/actual outcome, status and sanitized evidence in `.artifacts/`. Use screenshots/recordings for visible behavior and request/response captures, debug logs or debugger observations for nonvisual behavior. Tests/mocks/CI alone do not replace this run. Docs/config without a runnable feature use an explained workflow/example walkthrough.
+Exercise every changed behavior through its real entry point using [feature proof](../references/feature-proof.md): happy path and 1–2 relevant edge cases. Record revision including uncommitted changes, environment/setup, scenario/inputs, expected/actual outcome, status and sanitized evidence in `.artifacts/`. Use screenshots/recordings for visible behavior and request/response, command-output or data captures for nonvisual behavior. Compare with existing behavior using equivalent inputs when compatibility or regression is part of the claim. Tests/mocks/CI alone do not replace this run. Docs/config without a runnable feature use an observed workflow/example walkthrough with captured results.
 
 - API changes: verify query/request variables, selected fields, DTOs and realistic fixtures; run applicable request collections. Missing/stale collections return to implementation.
 - UI changes: exercise the flow with controlled dependencies, including relevant empty, cancellation, error and stale-result cases. Inspect actual downloaded/saved bytes, counts and format; state native-dialog/browser limits precisely.
@@ -16,11 +16,11 @@ When feasible, run the changed service/CLI/browser flow: happy path and 1–2 re
 
 Assert behavior at its appropriate layer without test-only production counters/hidden state. Respect repository layout/commands and explicit reduced-scope waivers. A started command, written test, worker claim or ignored/unrun check is not a pass.
 
-Carry current evidence to publication. Distinguish passed, failed, pending, unverified and waived checks and affected prerequisites. If a service cannot run, state the missing prerequisite, unexecuted scenarios and actual available results. Block only when the run is explicitly required or needed to verify a criterion; waivers are limitations. Infrastructure failures require actual evidence, not an assumption that they are unrelated.
+Carry current evidence to publication. Distinguish passed, failed, pending, unverified and waived checks and affected prerequisites. If the real entry point cannot run, state the missing prerequisite and available results, then block MR delivery until the required observation is possible. A waiver is a limitation, never passing proof. Infrastructure failures require actual evidence, not an assumption that they are unrelated.
 
 Publish owns post-push CI for the current source, including required downstream jobs and verified synthetic-merge provenance. Old-source success, skipped required/canceled/pending/unavailable jobs are not passes. Local-only/no-commit contracts need no push or CI.
 
-`ready`: criteria and required local checks—including feasible real-entry-point/A-B evidence—pass or explicit waivers are recorded; hand evidence to publish.
+`ready`: criteria and required local checks—including real-entry-point/A-B evidence—pass with captured proof; hand evidence to publish.
 `gaps`: failed or missing/stale required checks; return to implement.
 `handoff`: local checks run or a transient read prevents confirmation; retain exact work.
 `blocked`: corrupt workspace or required verification cannot safely be obtained.

@@ -9,7 +9,7 @@ Implement the user's selected scope from a direct request or backlog. A story co
 
 ## Load and execute
 
-Read only the current stage and references needed for its decisions. Execute bundled helpers by absolute path or from this skill root; do not load their implementation into context unless debugging or adapting them. References and templates hold detailed contracts once; retain readable evidence paths rather than copying full artifacts between workers. This package installs independently.
+Read only the current stage and references needed for its decisions. Execute bundled helpers by absolute path or from this skill root; do not load their implementation into context unless debugging or adapting them. References and templates hold detailed contracts once; retain readable evidence paths rather than copying full artifacts between workers. This package's helpers install independently; MR delivery also requires `act-mkt-mr-review`.
 
 | Need | Read/use when needed |
 | --- | --- |
@@ -37,6 +37,8 @@ Resume by reconciling actual state and recorded human decisions. Preserve source
 - Make the smallest complete change using repository conventions and existing owners/helpers. Keep behavior and tests reviewable in their owning repository; track stack and cross-repository dependencies in the plan. Reference repositories stay read-only; preserve unrelated edits and staging.
 - Never add code comments, including in scripts, tests or delegated changes. Reuse feature/E2E coverage; add focused unit tests only for distinct gaps or explicit mandates. Use TDD where a failing behavioral test helps and relevant validation for docs/config. Do not import blanket TDD or a serial per-task approval workflow.
 - Lead reports with the outcome and concise tables/bullets. Preserve required fields, evidence, limitations and handoffs; link supporting detail. Applicable real-entry-point checks and current-source CI are delivery requirements, as defined by verify/publish.
+- A publishable MR requires reviewer-accessible proof of the changed behavior at its current source revision. Tests and CI supplement that proof. Follow [feature proof](references/feature-proof.md) when planning and verifying each changed surface. Missing, stale, failed or inaccessible required proof stops MR delivery; an explanation of why a runnable feature was not exercised is not proof.
+- After each MR is created and its proof is read back, run `act-mkt-mr-review` on that exact MR/head as an author-side review. If it is unavailable, install it from the verified skill source or block ready handoff; do not silently skip review. Address blocking findings and evidence requests through implement → verify → publish, then review the updated head. Carry the five-pillar verdict and advisory notes in the handoff. Do not approve or merge the MR on the user's behalf.
 
 ## Stages
 

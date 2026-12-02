@@ -55,7 +55,10 @@ class FakeAPI:
 
 
 def publication(kind='gitlab'):
-    return dict(kind=kind, host='example.org', sourceProject='team/fork', targetProject='team/repo', sourceBranch='topic', targetBranch='main', expectedHeadSha=SHA, expectedTargetSha=BASE, title='feat: implement outcome', description='Exact\nmultiline body', draft=True)
+    evidence = {'revision': SHA, 'environment': 'local API', 'criteria': ['AC-1'], 'scenarios': [
+        {'scenario': 'happy path', 'status': 'passed', 'observed': '200 with new field', 'evidence': '[response](https://example.org/response)', 'criteria': ['AC-1']},
+    ]}
+    return dict(kind=kind, host='example.org', sourceProject='team/fork', targetProject='team/repo', sourceBranch='topic', targetBranch='main', expectedHeadSha=SHA, expectedTargetSha=BASE, title='feat: implement outcome', description='Exact\nmultiline body\n' + delivery.render_evidence(evidence), evidence=evidence, draft=True)
 
 
 class DeliveryTests(unittest.TestCase):
@@ -140,10 +143,46 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             delivery.render_evidence(data)
 
+    def test_publish_evidence_covers_each_criterion_at_current_head(self):
+        data = {'revision': SHA, 'environment': 'local API', 'criteria': ['AC-1', 'AC-2'], 'scenarios': [
+            {'scenario': 'happy path', 'status': 'passed', 'observed': '200 with new field', 'evidence': '[response](https://example.org/response)', 'criteria': ['AC-1']},
+            {'scenario': 'existing path', 'status': 'passed', 'observed': '200 unchanged', 'evidence': '[comparison](https://example.org/comparison)', 'criteria': ['AC-2']},
+        ]}
+        self.assertEqual(delivery.check_evidence(data, SHA)['scenarios'], 2)
+        with self.assertRaisesRegex(ValueError, 'revision'):
+            delivery.check_evidence(data, BASE)
+        missing = copy.deepcopy(data)
+        missing['scenarios'].pop()
+        with self.assertRaisesRegex(ValueError, 'AC-2'):
+            delivery.check_evidence(missing, SHA)
+        for status in ('failed', 'unverified', 'waived'):
+            invalid = copy.deepcopy(data)
+            invalid['scenarios'][0]['status'] = status
+            with self.subTest(status=status), self.assertRaisesRegex(ValueError, 'must pass'):
+                delivery.check_evidence(invalid, SHA)
+        no_proof = copy.deepcopy(data)
+        no_proof['scenarios'][0]['evidence'] = ''
+        with self.assertRaisesRegex(ValueError, 'evidence required'):
+            delivery.check_evidence(no_proof, SHA)
+        no_link = copy.deepcopy(data)
+        no_link['scenarios'][0]['evidence'] = 'unit tests passed'
+        with self.assertRaisesRegex(ValueError, 'HTTPS link'):
+            delivery.check_evidence(no_link, SHA)
+
+    def test_publication_rejects_missing_proof_in_description(self):
+        data = publication()
+        data['description'] = 'Template without results'
+        with self.assertRaisesRegex(ValueError, 'description must contain'):
+            delivery.validate(data)
+        data = publication()
+        data['evidence']['scenarios'][0]['status'] = 'unverified'
+        with self.assertRaisesRegex(ValueError, 'must pass'):
+            delivery.validate(data)
+
     def test_proxy_audit_annotation_is_the_only_permitted_body_difference(self):
         api, data = FakeAPI(), publication()
         row = api.review()
-        row.update(title='Draft: ' + data['title'], description=data['description'] + '\n\n> ✅ _Done by CodeMaster_')
+        row.update(title='Draft: ' + data['title'], description=data['description'].rstrip() + '\n\n> ✅ _Done by CodeMaster_')
         with self.assertRaises(ValueError):
             delivery.verify_creation(api, row, data)
         api.proxy = True
