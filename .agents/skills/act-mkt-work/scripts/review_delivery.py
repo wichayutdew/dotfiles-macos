@@ -179,6 +179,77 @@ def render_evidence(data):
     return '\n'.join(result) + '\n'
 
 
+def render_owned_summary(data):
+    def cell(value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError('summary fields must be nonempty strings')
+        return value.strip()
+
+    behavior = cell(data.get('behavior'))
+    rows = data.get('validation')
+    if not isinstance(rows, list) or not rows:
+        raise ValueError('current validation required')
+    current = {}
+    order = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError('validation row required')
+        if row.get('superseded'):
+            continue
+        name = cell(row.get('scenario'))
+        if row.get('status') not in ('passed', 'failed', 'pending', 'unverified', 'waived'):
+            raise ValueError('invalid scenario status')
+        if name not in current:
+            order.append(name)
+        current[name] = row
+    if not order:
+        raise ValueError('current validation required')
+    lines = ['## Behavior', behavior, '', '## Validation']
+    for name in order:
+        row = current[name]
+        proof = row.get('evidence') or ''
+        if proof and not isinstance(proof, str):
+            raise ValueError('evidence must be a string')
+        lines.append(f"- {name}: {row['status']} — {cell(row.get('observed'))}" + (f" {proof.strip()}" if proof else ''))
+    shots = data.get('screenshots') or []
+    if data.get('image_proof') != 'not_applicable' and (not isinstance(shots, list) or not shots):
+        raise ValueError('visible image proof required')
+    if shots:
+        lines.extend(['', '## Image proof'])
+        for shot in shots:
+            image = cell(shot)
+            if '](' not in image:
+                raise ValueError('screenshot must be a markdown link or image')
+            lines.append(image)
+    limitations = data.get('limitations') or []
+    if limitations:
+        lines.extend(['', '## Unresolved limitations'])
+        for item in limitations:
+            lines.append('- ' + cell(item))
+    history = data.get('history_links') or []
+    if history:
+        lines.extend(['', '## History'])
+        for item in history:
+            link = cell(item)
+            if '](' not in link:
+                raise ValueError('history must be a link')
+            lines.append(link)
+    if data.get('include_diagram'):
+        lines.extend(['', '## Flow', cell(data.get('diagram'))])
+    text = '\n'.join(lines) + '\n'
+    for stale in data.get('chronology') or []:
+        if isinstance(stale, str) and stale and stale in text:
+            raise ValueError('chronology leaked into summary')
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        replaced = row.get('superseded') or current.get(row.get('scenario')) is not row
+        observed = row.get('observed')
+        if replaced and isinstance(observed, str) and observed and observed in text:
+            raise ValueError('superseded status leaked')
+    return text
+
+
 def check_evidence(data, expected_revision):
     if not isinstance(data, dict):
         raise ValueError('evidence object required')
@@ -215,7 +286,7 @@ def check_evidence(data, expected_revision):
 
 def main():
     parser = argparse.ArgumentParser(description='Reconcile/create an approved review or render recorded scenario evidence.')
-    parser.add_argument('command', choices=['upsert', 'prepare', 'render-evidence', 'check-evidence'])
+    parser.add_argument('command', choices=['upsert', 'prepare', 'render-evidence', 'render-summary', 'check-evidence'])
     parser.add_argument('--input', required=True, type=Path)
     parser.add_argument('--journal', type=Path)
     parser.add_argument('--approval', type=Path)
@@ -230,6 +301,9 @@ def main():
         return
     if args.command == 'render-evidence':
         print(render_evidence(data), end='')
+        return
+    if args.command == 'render-summary':
+        print(render_owned_summary(data), end='')
         return
     validate(data)
     if args.command == 'prepare':

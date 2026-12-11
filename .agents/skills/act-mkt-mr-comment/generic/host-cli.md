@@ -14,6 +14,8 @@ Use `glab` for GitLab and `gh` for GitHub. Helpers require Python 3; shell helpe
 | `python3 scripts/publish_replies.py <actions.json>` | Read-only reconciliation and exact action digest; see [reply delivery](reply-delivery.md). |
 | `python3 scripts/publish_replies.py <actions.json> --apply --approved-sha256 <digest>` | Native-parent replies with persistent journal and readback. |
 | `bash scripts/update-managed-region.sh <kind> <host> <project> <iid> <content.md> [--under-heading <heading>] [--dry-run]` | Preserve description text outside one managed region; content must include retained scenarios. |
+| `python3 scripts/review_metadata.py refresh --input <metadata.json>` | Derive the final MR title and description from the current scope, preserving unrelated sections. |
+| `python3 scripts/review_metadata.py check --input <metadata.json> --expected-revision <sha>` | Reject a missing title/description assessment, a readback mismatch, or a stale source SHA. |
 | `bash scripts/ci-wait.sh <kind> <host> <project> <sha> [--mr <iid>] --timeout 0` | One current-source CI observation; `2` means pending/missing/unverified. |
 | `python3 scripts/task-workspace.py … --check` | Validate inherited paths without creating resources; see [task workspace](task-workspace.md). |
 | `bash scripts/repo-sync.sh …` | Dedicated inspection clones only; see [local code access](local-code-access.md). |

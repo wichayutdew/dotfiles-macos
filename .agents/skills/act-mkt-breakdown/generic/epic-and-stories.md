@@ -19,7 +19,15 @@ Use stable `S1`, `S2`, … labels. Titles use `[repository/service]Short outcome
 | Things to do | Concrete changes for the working slice, including assigned security, capacity, flag or experiment decisions |
 | Acceptance criteria | E2E starting condition, UI/API/CLI/service action, expected observable result and evidence to capture |
 
-The CLI enforces four sections and renders them in this order. Acceptance criteria go to the verified dedicated field when supported, otherwise the fourth description section. Keep tracker metadata outside the story body.
+The CLI enforces four sections and renders them in this order. Acceptance criteria go to the verified dedicated field when supported, otherwise the fourth description section. Keep tracker metadata outside the story body. Do not repeat an acceptance criterion in Scope / goal or Things to do.
+
+## Concise stories and flows
+
+Default to a scan-friendly story. Scope / goal is one sentence. Things to do are short change bullets. Acceptance criteria are usually three to five observable outcomes. A single-step story may have fewer; do not add filler to reach three. When the user asks for detail, set `metadata.presentation` to `detail` and keep the extra contracts.
+
+Review every sentence for implementation-critical value. Remove repeated history and generic advice. Do not drop a contract, prerequisite, dependency or meaningful failure case to satisfy a length budget. `backlog.py lint` warns on overlong prose and on an acceptance-criteria count outside the usual range. It fails when an acceptance criterion is duplicated in another section. A warning never removes required scope.
+
+Use one compact flow only when it replaces a harder explanation: a branch, or a journey across more than one repository or service. Put it in Scope / goal or Things to do as a `Flow:` bullet or a fenced `mermaid` block, and delete the prose that flow replaces. A simple single-repository story does not need a diagram. Include a numbered fallback in the same bullet when a diagram may not render.
 
 ## Dependencies and approval
 

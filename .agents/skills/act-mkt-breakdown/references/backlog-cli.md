@@ -25,8 +25,11 @@ The validator rejects missing/unknown fields, duplicate IDs, unknown path/depend
 
 ```bash
 python3 "$SKILL_ROOT/scripts/backlog.py" validate --draft "$TASK_ROOT/breakdown.json"
+python3 "$SKILL_ROOT/scripts/backlog.py" lint --draft "$TASK_ROOT/breakdown.json"
 python3 "$SKILL_ROOT/scripts/backlog.py" render --draft "$TASK_ROOT/breakdown.json" --output "$TASK_ROOT/breakdown-draft.md"
 ```
+
+`lint` prints JSON `warnings` and `errors`. Exit `0` when there are no errors, including when concise-story warnings remain. Exit `2` when an acceptance criterion is repeated outside its section. Set story `metadata.presentation` to `detail` only when the user asked for the longer form; that suppresses length and count warnings and does not suppress duplication or a missing multi-service flow.
 
 Rendering is read-only toward the tracker and prints `draftDigest`. After the user explicitly authorizes this exact destination, content, hierarchy, markers and relationships, record `approval.json`:
 

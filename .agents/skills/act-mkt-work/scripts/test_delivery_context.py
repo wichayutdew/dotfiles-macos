@@ -143,6 +143,48 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             delivery.render_evidence(data)
 
+    def test_summary_keeps_current_status_and_image_proof(self):
+        rendered = delivery.render_owned_summary({
+            'behavior': 'Pricing follows the shared path.',
+            'validation': [
+                {'scenario': 'CI', 'status': 'pending', 'observed': 'pipeline running'},
+                {'scenario': 'CI', 'status': 'passed', 'observed': 'required jobs passed', 'evidence': '[pipeline](https://example.test/pipeline)'},
+                {'scenario': 'CI', 'status': 'pending', 'observed': 'still waiting', 'superseded': True},
+            ],
+            'screenshots': ['![result](https://example.test/proof.png)'],
+            'limitations': ['Calendar has no fixture'],
+            'history_links': ['[earlier notes](https://example.test/notes)'],
+            'chronology': ['First we thought the model was missing.', 'Then CI was pending.'],
+            'include_diagram': False,
+            'diagram': 'Do not render this diagram.',
+        })
+        self.assertIn('Pricing follows the shared path.', rendered)
+        self.assertIn('required jobs passed', rendered)
+        self.assertIn('https://example.test/proof.png', rendered)
+        self.assertIn('https://example.test/notes', rendered)
+        self.assertIn('Calendar has no fixture', rendered)
+        self.assertNotIn('pipeline running', rendered)
+        self.assertNotIn('still waiting', rendered)
+        self.assertNotIn('First we thought', rendered)
+        self.assertNotIn('Do not render this diagram.', rendered)
+        self.assertEqual(rendered.count('## Validation'), 1)
+        self.assertEqual(rendered.count('- CI:'), 1)
+
+    def test_repeated_updates_render_one_summary(self):
+        rendered = delivery.render_owned_summary({
+            'behavior': 'The booking form shows the selected offer.',
+            'validation': [
+                {'scenario': 'booking', 'status': 'failed', 'observed': 'first capture failed'},
+                {'scenario': 'booking', 'status': 'failed', 'observed': 'second capture failed'},
+                {'scenario': 'booking', 'status': 'passed', 'observed': 'current capture passed', 'evidence': '[shot](https://example.test/shot.png)'},
+            ],
+            'screenshots': ['![booking](https://example.test/shot.png)'],
+        })
+        self.assertIn('current capture passed', rendered)
+        self.assertNotIn('first capture failed', rendered)
+        self.assertNotIn('second capture failed', rendered)
+        self.assertEqual(rendered.count('- booking:'), 1)
+
     def test_publish_evidence_covers_each_criterion_at_current_head(self):
         data = {'revision': SHA, 'environment': 'local API', 'criteria': ['AC-1', 'AC-2'], 'scenarios': [
             {'scenario': 'happy path', 'status': 'passed', 'observed': '200 with new field', 'evidence': '[response](https://example.org/response)', 'criteria': ['AC-1']},

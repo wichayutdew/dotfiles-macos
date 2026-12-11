@@ -9,7 +9,7 @@ Present the review in the active conversation in this order:
 1. **Outcome:** one sentence describing the resulting behavior and scope.
 2. **Acceptance criteria:** a compact table of observable pass/fail outcomes and how each will be checked. Lead with what the user will experience.
 3. **Flow:** a small Mermaid diagram when it explains the change or dependencies. Use a concise numbered flow if rendering is unavailable.
-4. **Decision:** the concrete recommendation, material alternatives/risks, unresolved user choices and exact actions approval authorizes. Link the complete saved plan and identify its version. Keep execution commands and machine-readable appendices out of the review message unless requested.
+4. **Decision:** the concrete recommendation, material alternatives/risks, unresolved user choices and exact actions approval authorizes. Link the complete saved plan and identify its version. Keep execution commands and machine-readable appendices out of the review message unless requested. Link the proposed patch for a code change and keep its `+/-` lines out of the review unless the reviewer asked to see them. Say which checks actually ran; an unwritten or incomplete section is not a validated implementation.
 
 For review feedback, include each current interpretation, supporting/counter-evidence and implement/decline/already-addressed recommendation, plus exact proposed reply bodies and their thread identities. Invite the user to challenge the reasoning before approving. Do not bury consequential changes, missing permissions or publication actions in an appendix. When there are many decisions, group them clearly under the same versioned plan rather than losing actions through truncation.
 

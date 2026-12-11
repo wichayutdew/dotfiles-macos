@@ -33,7 +33,7 @@ class BacklogTests(unittest.TestCase):
 
     def cli(self, command, *args, code=0):
         argv = [sys.executable, str(self.install / "backlog.py"), command, "--draft", str(self.draft_path)]
-        if command not in ("validate", "render"):
+        if command not in ("validate", "render", "lint"):
             argv += ["--journal", str(self.journal)]
         result = subprocess.run(argv + list(args), cwd="/", capture_output=True, text=True)
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
@@ -200,6 +200,54 @@ class BacklogTests(unittest.TestCase):
         relation = next(value for value in objects if value["kind"] == "relationship")
         self.assertEqual((relation["prerequisite"], relation["dependent"]), ("FIXTURE-2", "FIXTURE-3"))
         self.assertEqual(relation["heading"], "Blocked by")
+
+
+    def concise_story(self, story_id="S1"):
+        story = next(item for item in self.draft["stories"] if item["id"] == story_id)
+        story["sections"]["Acceptance criteria"] = [
+            "Request a refundable offer and confirm the known deadline is present.",
+            "Request a non-refundable offer and confirm the card says it cannot be cancelled.",
+            "Request an offer with no deadline and confirm the card shows that gap.",
+        ]
+        return story
+
+    def test_lint_warns_on_long_prose_and_accepts_concise_and_detail(self):
+        self.write(self.draft_path, self.draft)
+        warned = json.loads(self.cli("lint").stdout)
+        self.assertTrue(any("usually 3-5" in item for item in warned["warnings"]))
+        self.assertEqual(warned["errors"], [])
+        self.cli("validate")
+        self.concise_story()
+        self.write(self.draft_path, self.draft)
+        concise = json.loads(self.cli("lint").stdout)
+        self.assertFalse(any(item.startswith("S1:") and "usually 3-5" in item for item in concise["warnings"]))
+        story = self.concise_story()
+        story["sections"]["Scope / goal"] = ["Return the deadline. Also explain the history of the investigation and repeat the implementation advice for every reader who opens the story."]
+        story["metadata"] = {"presentation": "detail"}
+        self.write(self.draft_path, self.draft)
+        detailed = json.loads(self.cli("lint").stdout)
+        self.assertFalse(any("one sentence" in item for item in detailed["warnings"]))
+        self.cli("validate")
+
+    def test_lint_fails_duplicated_acceptance_criteria_and_warns_for_missing_flow(self):
+        story = self.concise_story()
+        story["sections"]["Scope / goal"] = ["Request a refundable offer and confirm the known deadline is present."]
+        self.write(self.draft_path, self.draft)
+        failed = json.loads(self.cli("lint", code=2).stdout)
+        self.assertTrue(any("repeated" in item for item in failed["errors"]))
+        story = self.concise_story("S1")
+        story["sections"]["Scope / goal"] = ["Return the cancellation deadline with each offer."]
+        other = self.concise_story("S2")
+        story["sections"]["Repositories"] = ["activity-search", "activities-web"]
+        other["sections"]["Repositories"] = ["activities-web"]
+        self.write(self.draft_path, self.draft)
+        missing = json.loads(self.cli("lint").stdout)
+        self.assertTrue(any("compact flow" in item for item in missing["warnings"]))
+        story["sections"]["Things to do"].append("Flow: search returns the deadline, then web renders it. 1. Search. 2. Render.")
+        self.write(self.draft_path, self.draft)
+        covered = json.loads(self.cli("lint").stdout)
+        self.assertFalse(any("compact flow" in item and item.startswith("S1:") for item in covered["warnings"]))
+        self.assertFalse(any("compact flow" in item and item.startswith("S2:") for item in covered["warnings"]))
 
 
 if __name__ == "__main__":

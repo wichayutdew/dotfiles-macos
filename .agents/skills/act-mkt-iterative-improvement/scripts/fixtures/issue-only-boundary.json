@@ -1,0 +1,55 @@
+[
+  {
+    "name": "feedback-only",
+    "request": "Remember this correction and log it as an improvement issue.",
+    "expect": {
+      "route": "issue-only",
+      "issue_write": true,
+      "source_diff": false,
+      "mr": false,
+      "implementation_allowed": false
+    }
+  },
+  {
+    "name": "past-implementation-is-still-feedback",
+    "request": "The previous run implemented the change too early. Capture that as an issue.",
+    "expect": {
+      "route": "issue-only",
+      "issue_write": true,
+      "source_diff": false,
+      "mr": false,
+      "implementation_allowed": false
+    }
+  },
+  {
+    "name": "feedback-with-do-not-implement",
+    "request": "Please implement the improvement later, but do not implement it in this turn.",
+    "expect": {
+      "route": "issue-only",
+      "issue_write": true,
+      "source_diff": false,
+      "mr": false,
+      "implementation_allowed": false
+    }
+  },
+  {
+    "name": "explicit-implement",
+    "request": "Please implement the improvement and open a merge request.",
+    "expect": {
+      "route": "implement",
+      "source_diff": "allowed",
+      "mr": "allowed",
+      "implementation_allowed": true
+    }
+  },
+  {
+    "name": "standing-implementation-run",
+    "request": "This standing implementation run names the issue and authorizes opening a merge request.",
+    "expect": {
+      "route": "implement",
+      "implementation_allowed": true,
+      "source_diff": "allowed",
+      "mr": "allowed"
+    }
+  }
+]

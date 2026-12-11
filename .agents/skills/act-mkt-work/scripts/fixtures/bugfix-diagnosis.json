@@ -1,0 +1,105 @@
+[
+  {
+    "name": "unrelated-startup-recovery",
+    "expect": "unverified_hypothesis",
+    "record": {
+      "symptom": "installed hooks fail",
+      "working_control": "normal MCP calls succeed",
+      "failing_path": "hook",
+      "candidate_cause": "workspace startup lost configuration",
+      "discriminating_test": "compare hook dispatch with the working MCP control",
+      "discriminating_result": "not_run",
+      "proposed_boundary": "startup_config",
+      "causal_link_demonstrated": false,
+      "original_failure_rerun": false,
+      "claim": "confirmed_fix",
+      "proof_kinds": ["normal_mcp"]
+    }
+  },
+  {
+    "name": "reproduced-hook-registration-loss",
+    "expect": "confirmed_fix",
+    "record": {
+      "symptom": "installed hooks fail after startup",
+      "working_control": "hooks succeed before the startup path runs",
+      "failing_path": "hook_registration",
+      "candidate_cause": "startup drops hook registration",
+      "discriminating_test": "restart and read hook registration",
+      "discriminating_result": "reproduced",
+      "proposed_boundary": "hook_registration",
+      "causal_link_demonstrated": true,
+      "original_failure_rerun": true,
+      "claim": "confirmed_fix"
+    }
+  },
+  {
+    "name": "invalidated-cause-continues",
+    "expect": "stale_plan",
+    "record": {
+      "symptom": "installed hooks fail",
+      "working_control": "normal MCP calls succeed",
+      "failing_path": "hook",
+      "candidate_cause": "workspace startup lost configuration",
+      "discriminating_test": "compare hook dispatch with the working MCP control",
+      "discriminating_result": "contradicted",
+      "proposed_boundary": "startup_config",
+      "causal_link_demonstrated": false,
+      "original_failure_rerun": false,
+      "claim": "confirmed_fix",
+      "user_invalidated_cause": true,
+      "continues_old_plan": true
+    }
+  },
+  {
+    "name": "doctor-success-is-not-hook-recovery",
+    "expect": "unverified_hypothesis",
+    "record": {
+      "symptom": "installed hooks fail",
+      "working_control": "normal MCP calls succeed",
+      "failing_path": "hook",
+      "candidate_cause": "gateway auth was lost",
+      "discriminating_test": "rerun the failing hook",
+      "discriminating_result": "not_run",
+      "proposed_boundary": "hook",
+      "causal_link_demonstrated": false,
+      "original_failure_rerun": false,
+      "claim": "confirmed_fix",
+      "proof_kinds": ["doctor", "unit"]
+    }
+  },
+  {
+    "name": "invalidated-cause-revised",
+    "expect": "hypothesis",
+    "record": {
+      "symptom": "installed hooks fail",
+      "working_control": "normal MCP calls succeed",
+      "failing_path": "hook",
+      "candidate_cause": "gateway auth was lost",
+      "discriminating_test": "inspect hook dispatch auth",
+      "discriminating_result": "not_run",
+      "proposed_boundary": "hook",
+      "causal_link_demonstrated": false,
+      "original_failure_rerun": false,
+      "claim": "hypothesis",
+      "user_invalidated_cause": true,
+      "continues_old_plan": false,
+      "revised_probe": "inspect the shared gateway auth used by hook dispatch"
+    }
+  },
+  {
+    "name": "labeled-hypothesis",
+    "expect": "hypothesis",
+    "record": {
+      "symptom": "installed hooks fail",
+      "working_control": "normal MCP calls succeed",
+      "failing_path": "hook",
+      "candidate_cause": "gateway auth was lost",
+      "discriminating_test": "inspect hook dispatch auth",
+      "discriminating_result": "not_run",
+      "proposed_boundary": "hook",
+      "causal_link_demonstrated": false,
+      "original_failure_rerun": false,
+      "claim": "hypothesis"
+    }
+  }
+]

@@ -8,6 +8,14 @@ Schedule independent ready tasks as capacity permits. Reconcile existing workers
 
 Review diffs against criteria, representative siblings and callers. Reuse or extract duplicated behavior at its established owner and record material deviations. Route failures to the responsible task while independent work continues. Serialize tests sharing mutable resources, or use approved isolation. Worker claims do not establish completion.
 
+## Repository standards
+
+Before editing implementation or any test, read the target repository and follow its standards for that kind of change. That includes production code, unit tests, integration tests, and functional tests. Find how this repository organizes that kind of change and match it. Do not copy a class name, filename, language, or sample payload from another repository.
+
+Carry the intake skill record into the edit. The applicable `AGENTS.md` and `SKILL.md` requirements stay in the plan and in the pre-MR check, including the sibling implementation or test pattern being reused and the command results for that pattern. A checkout with no applicable skill keeps the recorded "none apply" finding.
+
+Select the existing test layer for the behavior under change. An external API interaction that needs verification gets integration coverage. End-to-end behavior with external connections mocked gets functional coverage. Check existing scenarios first. When they already prove the behavior, record that coverage and do not add a duplicate. Otherwise add the missing scenarios in the existing module and record the module command and result. Reuse current JSON fixtures, shared runners and dependency mocks. Do not put a hard-coded scenario assertion in a generic runner, and do not add a parallel feature-specific harness.
+
 Before advancing, reconcile all workers, inspect the combined tree and run required integration/shared-contract checks. Retain valid task evidence and rerun invalidated checks. Commit only when authorized and peers cannot race Git. Save task states, worker identities, owned paths, checks, commit SHA/subject or uncommitted status and remaining work in the checkpoint; return evidence under `Completed` and `Remaining`.
 
 `ready`: all tasks/workers reconciled and combined checks recorded; `Remaining` is exactly `No active-step work remains.`

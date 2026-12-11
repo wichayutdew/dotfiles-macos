@@ -37,18 +37,21 @@ Design notes and minor test gaps stay advisory. Pillars 1–3 do not block on a 
 
 ## Pillar 1 — Description match
 
-List each claim and acceptance point in the MR title, the description, and the linked requirements. Mark each item:
+Build a traceability matrix for every tracker requirement, acceptance criterion and MR-description claim. Mark each item:
 
 | Mark | Meaning |
 | --- | --- |
-| `matched` | The diff implements the claim. Cite `file:line@SHA` on the new side. |
-| `partial` | Part of the claim is implemented. Cite what is present and what is absent. |
-| `not found` | The claim has no corresponding change. |
-| `extra unrequested change` | The diff changes behavior no claim asked for. Cite `file:line@SHA`. |
+| `matched` | The diff at the reviewed head implements the item. Cite `file:line@SHA` on the new side. |
+| `partial` | Part of the item is implemented. Cite what is present and what is absent. |
+| `missing` | The item has no corresponding change. |
+| `contradictory` | The implementation, MR description and tracker disagree. Name which pair disagrees. |
+| `extra` | The diff changes behavior no claim asked for, or the story lists optional work this MR does not contain. Cite `file:line@SHA` for an extra implementation change. |
 
-Linked requirements are the tracker text already associated with the MR in the fetched evidence. When that text is absent, say so and match the title and description only.
+Compare the three sources explicitly. Record implementation-versus-MR, implementation-versus-story or acceptance criteria, and MR-description-versus-story even when the implementation matches the MR description. Keep optional or out-of-scope story work distinct from extra implementation. When the tracker was updated after the reviewed head, qualify the result as current alignment and do not invent the earlier text or silently choose a source.
 
-Record every extra unrequested change in this table. It is a required change only when it is also a demonstrated problem or an explicit contract violation. Otherwise it stays in this table and may be an advisory comment.
+Linked requirements are the saved current tracker description and dedicated acceptance criteria. When that text is absent or the tracker is inaccessible, say the requirements are unverified and do not give them a match pass. A standalone MR with no associated tracker is still reviewed against its title and description; state that boundary and do not invent a story.
+
+Record every extra unrequested change in this table. It is a required change only when it is also a demonstrated problem or an explicit contract violation. Otherwise it stays in this table and may be an advisory comment. Publication still posts only comments a human has approved. This skill never approves, merges, or resolves the MR.
 
 ## Pillar 2 — Security
 

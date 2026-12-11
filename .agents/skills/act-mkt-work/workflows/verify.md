@@ -18,6 +18,8 @@ Assert behavior at its appropriate layer without test-only production counters/h
 
 Carry current evidence to publication. Distinguish passed, failed, pending, unverified and waived checks and affected prerequisites. If the real entry point cannot run, state the missing prerequisite and available results, then block MR delivery until the required observation is possible. A waiver is a limitation, never passing proof. Infrastructure failures require actual evidence, not an assumption that they are unrelated.
 
+Before accepting an implementation or test change, confirm the diff follows the standards discovered in the target repository for that kind of change, including production code, unit tests, integration tests, and functional tests. Confirm the applicable repository skills were read before the edits and that their requirements are still present. External API verification stays on the integration layer and mocked end-to-end behavior stays on the functional layer, using the existing fixtures and shared runners. A hard-coded scenario branch in a generic runner or a parallel harness returns to implementation. A change that does not follow those standards returns to implementation.
+
 Publish owns post-push CI for the current source, including required downstream jobs and verified synthetic-merge provenance. Old-source success, skipped required/canceled/pending/unavailable jobs are not passes. Local-only/no-commit contracts need no push or CI.
 
 `ready`: criteria and required local checks—including real-entry-point/A-B evidence—pass with captured proof; hand evidence to publish.

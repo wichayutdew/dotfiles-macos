@@ -88,6 +88,33 @@ interpolation. After a timeout, query remote state before retrying a write. If
 publication fails, preserve the complete local draft and report the blocker;
 do not claim an issue exists.
 
-Return the issue link, the lesson captured, and any unresolved attribution in a
-short update, then continue the original task. The issue is the durable
-learning record; memory may index its link but never replaces it.
+Return the issue link, the lesson captured, and any unresolved attribution.
+Recording that issue does not authorize a skill-source edit, a skill-change
+commit, or a skill-change MR. Resume any independent original task. The issue
+is the durable learning record; memory may index its link but never replaces it.
+
+## Issue-only boundary
+
+Feedback capture writes or updates the deduplicated issue and stops there.
+A feedback-only request must not produce a skill-source diff or a skill-change
+MR. The issue stays available for the bot that batches open improvement issues.
+
+Use the normal implementation flow only when the user explicitly asks to
+implement the change or open a merge request, including a standing
+implementation run that names the issue. A request that gives feedback and also
+says not to implement stays issue-only.
+
+Classify the request before leaving feedback capture. Run this from any
+directory; `$SKILL_DIR` is this skill's directory:
+
+```bash
+python3 "$SKILL_DIR/scripts/issue_only_boundary.py" check --request-file <request.txt>
+```
+
+Follow the printed route. `issue-only` requires an issue write and forbids a
+source diff and an MR. `implement` allows the normal work flow and does not
+block a separate explicit implementation request. Check the fixtures with:
+
+```bash
+python3 "$SKILL_DIR/scripts/issue_only_boundary.py" check --fixtures "$SKILL_DIR/scripts/fixtures/issue-only-boundary.json"
+```

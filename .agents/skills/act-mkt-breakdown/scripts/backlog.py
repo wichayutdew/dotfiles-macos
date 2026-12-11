@@ -164,6 +164,46 @@ def validate(draft):
     return {"draftDigest": digest(draft), "storyOrder": order, "creationOrder": creation_order, "pathCount": len(path_ids)}
 
 
+def normalized(value):
+    return re.sub(r"\s+", " ", value.strip().lower())
+
+
+def lint(draft):
+    validate(draft)
+    warnings = []
+    errors = []
+    for story in draft["stories"]:
+        sections = story["sections"]
+        detail = (story.get("metadata") or {}).get("presentation") == "detail"
+        label = story["id"]
+        goals = sections["Scope / goal"]
+        changes = sections["Things to do"]
+        criteria = sections["Acceptance criteria"]
+        if not detail and (len(goals) != 1 or ". " in goals[0] or len(goals[0].split()) > 40):
+            warnings.append(f"{label}: scope/goal should be one sentence; a longer goal is a warning, not a reason to drop a contract")
+        if not detail and not 3 <= len(criteria) <= 5:
+            warnings.append(f"{label}: acceptance criteria are usually 3-5 outcome checks")
+        for bullet in changes:
+            if not detail and len(bullet.split()) > 25:
+                warnings.append(f"{label}: keep change bullets short")
+        for criterion in criteria:
+            needle = normalized(criterion)
+            if len(needle) < 12:
+                continue
+            for section in ("Scope / goal", "Things to do", "Repositories"):
+                for other in sections[section]:
+                    haystack = normalized(other)
+                    if needle in haystack:
+                        errors.append(f"{label}: acceptance criterion is repeated in {section}; keep it in the dedicated field when the tracker has one, otherwise only in Acceptance criteria")
+        repositories = sections["Repositories"]
+        multi_service = len(repositories) > 1
+        flow_bullets = goals + changes
+        has_flow = any(item.strip().startswith("Flow:") or "```mermaid" in item for item in flow_bullets)
+        if multi_service and not has_flow:
+            warnings.append(f"{label}: a multi-service story needs one compact flow that replaces the prose it covers")
+    return {"warnings": warnings, "errors": errors}
+
+
 def bullets(values):
     return "\n".join(f"- {value}" for value in values)
 
@@ -389,10 +429,10 @@ def execute(args, draft, journal):
 def parser():
     root = argparse.ArgumentParser(description="Validate/render approved backlogs and journal reconciled tracker creation. Python 3, standard library, POSIX.")
     sub = root.add_subparsers(dest="command", required=True)
-    for command in ("validate", "render", "prepare", "next", "begin", "receipt", "run", "status"):
+    for command in ("validate", "lint", "render", "prepare", "next", "begin", "receipt", "run", "status"):
         item = sub.add_parser(command)
         item.add_argument("--draft", required=True)
-        if command not in ("validate", "render"):
+        if command not in ("validate", "lint", "render"):
             item.add_argument("--journal", required=True)
         if command == "render":
             item.add_argument("--output")
@@ -416,6 +456,10 @@ def main():
     info = validate(draft)
     if args.command == "validate":
         result = info
+    elif args.command == "lint":
+        result = lint(draft)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 2 if result["errors"] else 0
     elif args.command == "render":
         rendered = render(draft)
         if args.output:

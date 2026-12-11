@@ -14,6 +14,24 @@ Choose reviewable slices per repository. Independent roots target its integratio
 
 Put all user-answerable missing facts, decisions and authorizations in `Risks/Decisions Needed`. Present the current artifact through [conversation approval](../generic/approval-review.md); preserve its required visual, criteria, TDD/concurrency bullets, E2E list and exact decision in chat. Feedback revises that same gate.
 
+## Bug-fix diagnosis
+
+Before approving a repair, record the diagnosis and assess it from this skill's root:
+
+```bash
+python3 scripts/bugfix_diagnosis.py assess --record <record.json>
+```
+
+Required fields are `symptom`, `working_control`, `failing_path`, `candidate_cause`, `discriminating_test`, `discriminating_result` (`reproduced`, `not_run`, or `contradicted`), `proposed_boundary`, `causal_link_demonstrated`, `original_failure_rerun`, and `claim` (`confirmed_fix` or `hypothesis`).
+
+Approve a product change as the fix only when the verdict is `confirmed_fix`: the discriminating test reproduced the original failure, that same scenario was rerun, the causal link is demonstrated, and `proposed_boundary` is the `failing_path`. Preserve a working control as a control. Doctor, installer, unit, or normal-MCP success does not substitute for the original failure rerun.
+
+A `hypothesis` verdict may name the next probe only. Do not describe it as the fix and do not schedule that repair as confirmed. A `stale_plan` verdict means the cause was invalidated (`user_invalidated_cause`) and the plan still continues it (`continues_old_plan`) or has no `revised_probe`. Revise the probe before any further repair. Keep unrelated hardening as a separate finding. Judge the recorded evidence, not the wording of the narrative. The fixture check is:
+
+```bash
+python3 scripts/bugfix_diagnosis.py check --fixtures scripts/fixtures/bugfix-diagnosis.json
+```
+
 `ready`: complete plan and publication metadata ready for human review.
 `gaps`: exact missing intake evidence; return to intake.
 `handoff`: actionable planning remains without user input.

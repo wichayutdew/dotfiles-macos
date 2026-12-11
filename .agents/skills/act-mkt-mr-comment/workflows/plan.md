@@ -10,6 +10,27 @@ Compare maintainability nits with a representative repository implementation, bo
 
 Missing test proof is actionable evidence work even with no edit. Check for an accessible current result first; otherwise plan scenario, revision, check and authorized destination in `publication.evidence`. Prefer existing test sections/managed regions. An unpublished review action uses a local handoff and no hosted reply without a real parent.
 
+## Proposed patch
+
+A code-changing plan links a unified diff saved under the task root `.artifacts/` before the plan is reviewed. Include the source and base SHA, repository-relative paths, `@@` ranges and `+/-` changes. Mark the patch proposed and not applied. Record its digest and refresh that digest when the proposal changes. Flag incomplete or unvalidated sections. Creating the patch does not mean the change was compiled or tested. A reply-only plan records an explicit `no-code` exemption instead of a patch.
+
+Writing the patch is read-only toward the bound checkout: it must not modify the checkout, the index or the remote MR. The chat review leads with architecture, behavior, tradeoffs, verification and the decision, and links this evidence. Show the `+/-` diff in chat only when the reviewer asks for line changes.
+
+```bash
+python3 scripts/plan_evidence.py check --plan <record.json>
+```
+
+## Affected surfaces
+
+Before editing, verifying, or describing a change to shared code, trace its production callers and list every endpoint entry point and functional fixture group. Record one row per discovered caller with the endpoint, reachability, pricing-identifier source, expected call condition, fixture evidence, and assertion status `verified`, `no_fixture`, `intentionally_excluded`, or `gap`. From this skill's root:
+
+```bash
+python3 scripts/surface_inventory.py check --record <inventory.json>
+python3 scripts/surface_inventory.py check-scope --record <scope.json>
+```
+
+`check-scope` flags a selected-case assertion when the requirement is every non-skipped fixture-bearing case. Use the generic fixture-presence rule and list the no-fixture exceptions. A narrative or diagram that names one endpoint while other reachable callers exist fails `check` until those callers appear or are `intentionally_excluded` with code evidence. A passing suite does not establish coverage. Keep reachability separate from call-assertion coverage: a reachable endpoint with no fixture is `no_fixture`, not verified.
+
 ## Actions and approval
 
 Group fixes by dependencies, verified prerequisites/remaining assumptions, affected consumers, owned paths and proportionate checks. Preserve active work. Scope each repository by its actual role: approved `primary`/`editable` paths may change, `reference` stays read-only. Added repositories require requirement/review identity and scope approval. Never create unrelated review branches. Source-branch write authority must be established; reviewer assignment alone is insufficient.

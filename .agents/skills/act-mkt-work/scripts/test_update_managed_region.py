@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
+import review_delivery as delivery
+
 
 SCRIPT = Path(__file__).with_name("update-managed-region.sh")
 
@@ -42,6 +44,39 @@ class TestSectionPlacement(unittest.TestCase):
         second = self.render(updated)
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertFalse(json.loads(second.stdout)["changed"])
+
+    def test_current_summary_replaces_stale_region_and_keeps_author_text(self):
+        summary = delivery.render_owned_summary({
+            'behavior': 'Pricing follows the shared path.',
+            'validation': [
+                {'scenario': 'CI', 'status': 'pending', 'observed': 'pipeline running'},
+                {'scenario': 'CI', 'status': 'passed', 'observed': 'required jobs passed', 'evidence': '[pipeline](https://example.test/pipeline)'},
+            ],
+            'screenshots': ['![result](https://example.test/proof.png)'],
+            'chronology': ['First we thought the model was missing.'],
+        })
+        self.table.write_text(summary)
+        description = (
+            '## Change\nAuthor summary\n\n'
+            '<!-- ai-only-start -->\n'
+            'CI is pending.\nMissing model warning.\n'
+            '<!-- ai-only-end -->\n\n'
+            '## Release\nAuthor checklist\n'
+        )
+        self.body.write_text(json.dumps({'state': 'opened', 'description': description}))
+        completed = subprocess.run(
+            ['bash', str(SCRIPT), 'gitlab', 'local', 'project', '1', str(self.table), '--dry-run'],
+            env=self.env, text=True, capture_output=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        updated = json.loads(completed.stdout)['after']
+        self.assertTrue(updated.startswith('## Change\nAuthor summary\n\n'))
+        self.assertTrue(updated.endswith('## Release\nAuthor checklist\n'))
+        self.assertNotIn('CI is pending.', updated)
+        self.assertNotIn('Missing model warning.', updated)
+        self.assertNotIn('pipeline running', updated)
+        self.assertIn('required jobs passed', updated)
+        self.assertIn('https://example.test/proof.png', updated)
 
     def test_missing_or_ambiguous_heading(self):
         for body in ("## Change\n", "## Test results\n\n## Test results\n"):

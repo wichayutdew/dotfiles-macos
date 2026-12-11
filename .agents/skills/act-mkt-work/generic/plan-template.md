@@ -14,6 +14,9 @@ Lead with a one-sentence outcome. Use compact tables for acceptance criteria, ta
 ## Non Goal
 <Scope boundaries and behavior outside this change.>
 
+## Repository skills
+<Paths discovered in each target checkout, whether each applies, and the requirements carried into implementation and the pre-MR check. Record `none apply` when that is the result. Name the sibling pattern reused and the existing module command for new integration or functional scenarios.>
+
 ## Implementation Steps and Tests
 <Scoped changes and applicable repository guidance. Record candidate paths/symbols, fit or gap, reuse/extension/new-code decision, and owning responsibilities. Group coherent tasks and explain independence or necessary serialization.>
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Activities Marketing Dashboard Creator"
+  short_description: "Interview, design, and export Grafana dashboards"
+  default_prompt: "Use $act-mkt-dashboard-creator to interview me, refine my Grafana dashboard design, and export JSON after I approve it."
