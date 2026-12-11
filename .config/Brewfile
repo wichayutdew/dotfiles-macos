@@ -26,23 +26,22 @@ brew 'starship'
 brew 'zoxide'
 brew 'eza'
 brew 'yazi'
-brew 'herdr'
 brew 'lazygit'
 brew 'imagemagick'
 brew 'tree-sitter'
 brew 'mole'
 brew 'neovim'
+cask 'font-jetbrains-mono'
+brew 'bitwarden-cli'
+brew 'gh'
+brew 'glab'
 
 # shell
 brew 'fish'
 
 # Development
+brew 'rex-app'
 cask 'postman'
-cask 'ghostty'
-cask 'font-jetbrains-mono'
-brew 'bitwarden-cli'
-brew 'gh'
-brew 'glab'
 
 # AI
 brew 'pi-coding-agent'
