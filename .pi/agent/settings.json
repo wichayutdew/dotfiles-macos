@@ -25,8 +25,5 @@
   "transport": "auto",
   "quietStartup": false,
   "outputPad": 1,
-  "theme": "system",
-  "extensions": [
-    "/Users/wphongphanpa/.config/hindsight-mcp/pi-extension.mjs"
-  ]
+  "theme": "system"
 }
