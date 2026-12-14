@@ -231,483 +231,483 @@
     },
     "architecture-add-repo": {
       "commit": "287b7cc4ae5d24bef30cd7a984c5e5af2c3a4c5b",
-      "installedAt": "2026-12-12T06:08:11.332Z",
+      "installedAt": "2026-12-14T10:59:44.678Z",
       "skillFolderHash": "343116297b04c910adca05cf60bbab8deb9376f50fce63e5f2d958986107dc58",
       "skillPath": "skills/architecture-add-repo/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
-      "updatedAt": "2026-12-12T06:08:11.332Z"
+      "updatedAt": "2026-12-14T10:59:44.678Z"
     },
     "architecture-generate-architecture-docs": {
       "commit": "287b7cc4ae5d24bef30cd7a984c5e5af2c3a4c5b",
-      "installedAt": "2026-12-12T06:08:11.335Z",
+      "installedAt": "2026-12-14T10:59:44.678Z",
       "skillFolderHash": "94deaba4c8bd4604d42caeb7644493d1ddf03af8b23bf3c2c9697810671c2233",
       "skillPath": "skills/architecture-generate-architecture-docs/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
-      "updatedAt": "2026-12-12T06:08:11.335Z"
+      "updatedAt": "2026-12-14T10:59:44.678Z"
     },
     "architecture-getting-started": {
       "commit": "287b7cc4ae5d24bef30cd7a984c5e5af2c3a4c5b",
-      "installedAt": "2026-12-12T06:08:11.337Z",
+      "installedAt": "2026-12-14T10:59:44.678Z",
       "skillFolderHash": "1d6414568c5cc25121e37942dc2e557c58890d2417da1ea5da404109e0863386",
       "skillPath": "skills/architecture-getting-started/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
-      "updatedAt": "2026-12-12T06:08:11.337Z"
+      "updatedAt": "2026-12-14T10:59:44.678Z"
     },
     "architecture-manage-worktree": {
       "commit": "287b7cc4ae5d24bef30cd7a984c5e5af2c3a4c5b",
-      "installedAt": "2026-12-12T06:08:11.339Z",
+      "installedAt": "2026-12-14T10:59:44.678Z",
       "skillFolderHash": "5eb37dd057153c001ac0927547167430cbc7daf382fbb756613a76fde4829d4f",
       "skillPath": "skills/architecture-manage-worktree/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
-      "updatedAt": "2026-12-12T06:08:11.339Z"
+      "updatedAt": "2026-12-14T10:59:44.678Z"
     },
     "architecture-search-code-sourcegraph": {
       "commit": "287b7cc4ae5d24bef30cd7a984c5e5af2c3a4c5b",
-      "installedAt": "2026-12-12T06:08:11.341Z",
+      "installedAt": "2026-12-14T10:59:44.678Z",
       "skillFolderHash": "4d7ed7a6595f8fb10a53cc54980690871241832a2b4dd6ea299b95ab043dafc2",
       "skillPath": "skills/architecture-search-code-sourcegraph/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-architecture-skills.git",
-      "updatedAt": "2026-12-12T06:08:11.341Z"
+      "updatedAt": "2026-12-14T10:59:44.678Z"
     },
     "dev-add-experiment": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.349Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "8270710694835cf5b9da890ee154062af8400b72c8f403c35a83e9b66184dbef",
       "skillPath": "skills/dev-add-experiment/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.349Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-atlas-diagram": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.352Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "37239e60c127a4d9a02fc7ca8019bda800f751326fd934614c874efd853e6b7d",
       "skillPath": "skills/dev-atlas-diagram/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.352Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-code-review": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.353Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "84984b9096e39744dd2913013815fbc6856db9541e35fad0e96cde91559c2b8e",
       "skillPath": "skills/dev-code-review/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.353Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-create-merge-request": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.355Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "b358c6b0f3850eec6eb4db3332542c54134ffe4a23a8bf50e8d8658333c28d7e",
       "skillPath": "skills/dev-create-merge-request/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.355Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-discover-project-conventions": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.356Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "7ac09377e06e43a456b15bc09cf02ab1792a7ec40081d12ac59014f718623311",
       "skillPath": "skills/dev-discover-project-conventions/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.356Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-epic-sync": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.358Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "348391a9c5a7bad3915a7521bc4a15d59b23f71c3c2de224ea5b7dd5fef81056",
       "skillPath": "skills/dev-epic-sync/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.358Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-execute-testing-plan": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.359Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "369a7f9cb18be1b69109418d3005d9d74b7dd49836e406e1eb4d834fb1880f39",
       "skillPath": "skills/dev-execute-testing-plan/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.359Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-experiment-babysit": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.361Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "51b8f2aa578a6888ce9183d48b5ba5a26bc57c20b66b72e8c2c14d816d41c309",
       "skillPath": "skills/dev-experiment-babysit/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.361Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-experiment-integration-planner": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.362Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "0992e90d86b130c92335e2734f40251c9e5dc9e570b18f02953a48dde04d04a2",
       "skillPath": "skills/dev-experiment-integration-planner/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.362Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-feature-signoff": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.364Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "45c5acde2f8a767b3d2c46c3c549fe754b41385934719546758c8ca64af4dc5b",
       "skillPath": "skills/dev-feature-signoff/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.364Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-fetch-figma-context": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.366Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "aeb745109d469e0795f0d382c42652b04024e0c699bee1c37f6adafe8178f02b",
       "skillPath": "skills/dev-fetch-figma-context/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.366Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-fetch-jira-context": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.367Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "7d752bc150d229614bfa15b6fa3316616c21dd12c974582f056e6e2934e5c5fe",
       "skillPath": "skills/dev-fetch-jira-context/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.367Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-full-stack-engineer": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.369Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "5d5abb1a6cf80a22d4248537cf80291e2d90087194be13e04dfa7432871fb5d9",
       "skillPath": "skills/dev-full-stack-engineer/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.369Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-getting-started": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.370Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "43a23b55ddc4d15284de02bdc746294c3d8cd92ed308000b7381192a9b46e826",
       "skillPath": "skills/dev-getting-started/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.370Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-glab": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.371Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "68e45f5075115d99b157ea11ca2c3623b31857189cf2ac6b1f7d2bdf2c581f56",
       "skillPath": "skills/dev-glab/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.371Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-handover": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.373Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "e4f688d956d990263c4877a142bc19d7a97402af21bbfb0339a93c4406c61e8d",
       "skillPath": "skills/dev-handover/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.373Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-harness-retro": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.374Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "4ce32abedcc5ed18e59ea337ed0ac2cd6e915c6c22638bba837bc33f6aade824",
       "skillPath": "skills/dev-harness-retro/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.374Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-implement-ticket": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.376Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "d5eaadacd95db77eb9b90209e25ba8f5254f44837898b9e47e933db9eea7c3f3",
       "skillPath": "skills/dev-implement-ticket/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.376Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-jira-ticket": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.377Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "cfa9beec06259a01cf8a192337963395b0d87dd6faa366c53d0323415b7d9f49",
       "skillPath": "skills/dev-jira-ticket/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.377Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-load-context": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.379Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "b658d50be36950c0fc149fa2fcc25fa07534792efe109d36041b767a52fbaf0f",
       "skillPath": "skills/dev-load-context/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.379Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-mr-assist": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.381Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "a2c495655f95a9cbd076d3e7642e264d628a08fec5d3f9a584fa40423540fc0a",
       "skillPath": "skills/dev-mr-assist/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.381Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-mr-babysit": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.383Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "87c419532cfed86d6d6504b1d4b6f921508c55ab077103e2b0e3be4a8d8017d8",
       "skillPath": "skills/dev-mr-babysit/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.383Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-paint-user-journey-impact": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.385Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "73c5ef4759300a23cc1cb03b506da6afc0f9e7ac2f93985b58f59b9e30cd6054",
       "skillPath": "skills/dev-paint-user-journey-impact/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.385Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-peer-review": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.387Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "2e2bcfa3ce35324ea40633fe645038895478f8e1f913ee3631941006d72f23d8",
       "skillPath": "skills/dev-peer-review/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.387Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-playwright-cli": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.388Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "211d1c94ffb02544c12ac939f741bb3efa4d169cb57fc30fe922c1f40e5913bc",
       "skillPath": "skills/dev-playwright-cli/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.388Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-reconcile-experiment-populations": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.390Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "16bbb196185a224ba9a5c36cadd61a5700a5dbc79d38f5690d3deb1464f8ff14",
       "skillPath": "skills/dev-reconcile-experiment-populations/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.390Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-repo-init": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.391Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "d271590ec3a71af734432086a7938a9a58e1913d40ef150da0e014dc7efdee2e",
       "skillPath": "skills/dev-repo-init/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.391Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-research-epic": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.393Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "4b3fec43f22e14c2e05ec3fde405866a611678d047902a7cdf73a762b5815c49",
       "skillPath": "skills/dev-research-epic/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.393Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-research-ticket": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.394Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "a1dff4d6398f01b8f6269fc362c8527fbc1ba14c9779f2e881639fa1f0f0bda3",
       "skillPath": "skills/dev-research-ticket/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.394Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-resolve-review-thread": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.395Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "4faf8fbbd233e5c11f73a903c3493ffda98a68e16d4eeb763f7ed06387def641",
       "skillPath": "skills/dev-resolve-review-thread/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.395Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-skeptical-flow-rca": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.397Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "49580e05e3499f762d7bc12b84ea4523956f87a5885ffd2c25d1df2b4f7bc067",
       "skillPath": "skills/dev-skeptical-flow-rca/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.397Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-superset-dashboard": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.398Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "5ac600ed4cbe1bae2dd47ffc5d830b8be813c87103f210e756f5b52892244060",
       "skillPath": "skills/dev-superset-dashboard/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.398Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-testing-plan": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.400Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "3e3cc5cc87e74ba719c1b6443ec1146b6ed1e74f2fd056a1b46052bab0a99300",
       "skillPath": "skills/dev-testing-plan/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.400Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-worktree-manager": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.402Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "7888483547dae20ffb59213908bdc4293d31db8006ec8d239ddcda49bfb65fdc",
       "skillPath": "skills/dev-worktree-manager/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.402Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "dev-write-acceptance-criteria": {
       "commit": "29a6ca7ef15b47ab55f71b86fa4f182567369f4a",
-      "installedAt": "2026-12-12T06:08:03.403Z",
+      "installedAt": "2026-12-14T10:59:32.819Z",
       "skillFolderHash": "4c534ea7f6cf7410d71e5bc19def90e6aaff847ee37c5f041e7cd66b2ba36eb9",
       "skillPath": "skills/dev-write-acceptance-criteria/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-dev-skills.git",
-      "updatedAt": "2026-12-12T06:08:03.403Z"
+      "updatedAt": "2026-12-14T10:59:32.819Z"
     },
     "shared-meeting-transcript": {
       "commit": "3a33f9c62235df5b20fc96f1e0ecc14b986f960a",
-      "installedAt": "2026-12-12T06:08:15.319Z",
+      "installedAt": "2026-12-14T10:59:49.534Z",
       "skillFolderHash": "dd28e1ac1926a8f225898c7dbbb8c4b9da139e0dd68201efd59696836298bb6d",
       "skillPath": "skills/shared-meeting-transcript/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-shared-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-shared-skills.git",
-      "updatedAt": "2026-12-12T06:08:15.319Z"
+      "updatedAt": "2026-12-14T10:59:49.534Z"
     },
     "triage-analyze-grafana-alert": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.433Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "7a47bc37535deda1e44dafc4ff8aa4db6a0a49e723e503d0b3dbf7f0971f80e6",
       "skillPath": "skills/triage-analyze-grafana-alert/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.433Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     },
     "triage-analyze-slack-alert-history": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.436Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "f91b1476a5b0637ff917b8103d209a3dfeada0a42cf857810bc1eae12f2ac1e6",
       "skillPath": "skills/triage-analyze-slack-alert-history/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.436Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     },
     "triage-grafana-logs": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.438Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "b636fe3c6b73c7e1e367eeccbb6c64fda29cc85541b74c396227d09fd9c357e5",
       "skillPath": "skills/triage-grafana-logs/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.438Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     },
     "triage-start-on-call": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.440Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "42119b0633118e2cc2e08908df130fd9ef5213d5e2dcdc5908890457caa2c19f",
       "skillPath": "skills/triage-start-on-call/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.440Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     },
     "triage-start-triage": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.441Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "ce892af8ee2f6d604893e9a96e1d38c1cdabccc95834126ea35f6a52f8226c4f",
       "skillPath": "skills/triage-start-triage/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.441Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     },
     "triage-whitefalcon-guide": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.443Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "65ecb10b96336caf567fac92fbf465661f640705a6d2cc4a944cf69dd1579445",
       "skillPath": "skills/triage-whitefalcon-guide/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.443Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     },
     "triage-whitelabel-analyzer": {
       "commit": "37397864ff7019301f06abba0920afcd2effe9d1",
-      "installedAt": "2026-12-12T06:08:07.445Z",
+      "installedAt": "2026-12-14T10:59:38.086Z",
       "skillFolderHash": "abaebba7ab16d9076af79d8a1ae9ab3dd7dd9be71b2ec4bcbf31485127f43e88",
       "skillPath": "skills/triage-whitelabel-analyzer/SKILL.md",
       "source": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
       "sourceType": "git",
       "sourceUrl": "https://gitlab.agodadev.io/Activities/agent-triage-skills.git",
-      "updatedAt": "2026-12-12T06:08:07.445Z"
+      "updatedAt": "2026-12-14T10:59:38.086Z"
     }
   },
   "version": 3
