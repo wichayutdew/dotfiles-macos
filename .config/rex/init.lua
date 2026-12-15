@@ -81,15 +81,19 @@ for index = 0, 9 do
 	rex.unbind("cmd+[Digit" .. index .. "]")
 end
 
-rex.bind(leader .. ">w", "session.switch")
 rex.bind(leader .. ">ctrl+b", "pane.send_key", { key = "ctrl+b" })
-rex.bind(leader .. ">b", "client.sidebar.toggle")
+
+rex.bind(leader .. ">w", "session.switch")
+rex.bind(leader .. ">s", "session.switch")
+rex.bind(leader .. ">shift+c", "session.new")
+rex.bind(leader .. ">shift+4", "session.rename")
+rex.bind(leader .. ">shift+9", "session.previous")
+rex.bind(leader .. ">shift+0", "session.next")
 
 rex.bind(leader .. ">c", "client.tab.new")
 rex.bind(leader .. ">n", "client.tab.next")
 rex.bind(leader .. ">p", "client.tab.previous")
 rex.bind(leader .. ">,", "client.tab.rename")
-rex.bind(leader .. ">x", "client.tab.close")
 
 for index = 0, 9 do
 	rex.bind(leader .. ">" .. index, "client.tab.goto", { index = index + 1 })
@@ -105,20 +109,16 @@ rex.bind(leader .. ">f", "pane.zoom")
 rex.bind(leader .. ">z", "pane.zoom")
 rex.bind(leader .. ">x", "pane.close")
 rex.bind(leader .. ">space", "pane.balance")
+rex.bind(leader .. ">b", "client.sidebar.toggle")
 
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
 	rex.bind(leader .. ">ctrl+" .. direction, "pane.resize", { direction = direction, amount = 1 })
 	rex.bind(leader .. ">alt+" .. direction, "pane.resize", { direction = direction, amount = 5 })
 end
 
-rex.bind(leader .. ">shift+4", "session.rename")
-rex.bind(leader .. ">shift+9", "session.previous")
-rex.bind(leader .. ">shift+0", "session.next")
 rex.bind(leader .. ">[", "pane.copy_mode.enter")
 rex.bind(leader .. ">]", "pane.paste")
 
-rex.bind(leader .. ">s", "session.switch")
-rex.bind(leader .. ">shift+c", "session.new")
 rex.bind(leader .. ">shift+;", "client.palette.toggle")
 rex.bind(leader .. ">shift+/", "client.palette.toggle")
 rex.bind(leader .. ">shift+r", "client.config.reload")
