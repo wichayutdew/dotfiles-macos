@@ -83,6 +83,29 @@ class DashboardAcceptanceTests(unittest.TestCase):
         runtime = ready(claimsRuntime=True)
         self.assertTrue(any("runtime verification" in item for item in evaluate(runtime)["errors"]))
 
+    def test_server_health_names_metrics_and_honest_percentiles(self):
+        signals = {
+            "success rate": {"title": "Search · success rate", "source": "query"},
+            "mean latency": {"title": "Search · latency avg / P95 / P99", "source": "query"},
+            "p95 latency": {"title": "Search · latency avg / P95 / P99", "source": "request"},
+            "p99 latency": {
+                "title": "Search · average latency",
+                "source": "gap",
+                "reason": "WhiteFalcon has no scoped percentile definition",
+                "legendCalc": "p99",
+                "legendPopulation": "interval averages in visible range",
+            },
+        }
+        record = ready(serverHealth=[{"service": "Search", "signals": signals}])
+        self.assertEqual(evaluate(record)["errors"], [])
+        signals["p99 latency"]["legendPopulation"] = "request latency"
+        self.assertTrue(any("interval-average population" in error for error in evaluate(record)["errors"]))
+        signals["p95 latency"] = {"title": "Latency", "source": "legend"}
+        self.assertTrue(any("request telemetry" in error for error in evaluate(record)["errors"]))
+        self.assertTrue(any("service name" in error for error in evaluate(record)["errors"]))
+        del signals["success rate"]
+        self.assertTrue(any("success rate needs query telemetry" in error for error in evaluate(record)["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

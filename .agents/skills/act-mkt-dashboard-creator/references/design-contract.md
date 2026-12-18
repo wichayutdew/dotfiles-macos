@@ -4,7 +4,7 @@ Use this contract to turn interview answers into a reviewable design. Choose the
 
 ## Requirements and flow coverage
 
-Record dashboard purpose/audience, features and exclusions, healthy/unhealthy examples, desired section count/grouping, owner and evidence. Give each requirement an ID. Distinguish current facts, proposed choices and unverified assumptions with source links and verification dates.
+Record dashboard purpose/audience, features and exclusions, healthy/unhealthy examples, the complete requested section list, order, scope and operator capabilities, owner and evidence. Give each requirement an ID. Distinguish current facts, proposed choices and unverified assumptions with source links and verification dates.
 
 | Requirement | Feature/component and stage | Healthy/unhealthy outcome | Planned panel IDs | Evidence/readiness | Acceptance check |
 | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Record proposed title/UID, folder, Grafana version/schema, required plugins, sou
 
 ## Sections and complete panel specifications
 
-| Section ID/name | Feature or user-facing component | Child panel IDs in order | Flow stages covered | Common-section dependencies |
+| Section ID/name | Scope and exclusions | Questions and actions it supports | Child panel IDs in order | Flow stages and shared dependencies |
 | --- | --- | --- | --- | --- |
 
 For each panel, record all of the following. A compact inventory table may link to expanded per-panel details in the same design.
@@ -55,7 +55,7 @@ For each panel, record all of the following. A compact inventory table may link 
 
 A missing link or metric must be marked as missing during design, never filled with a plausible fabricated URL/name. Resolve required missing queries before final export or obtain acceptance of explicit deferred coverage. Use text/coverage panels only when the user accepts them as such.
 
-Mean/max/P95/P99 are optional based on the question and available data. Compute mean from the correct sum/count population. Quantiles require actual observations or a valid distribution; do not derive them from means, average P95s across series or apply `histogram_quantile` to a non-histogram. State whether a maximum is a raw event maximum or the maximum of aggregated buckets. No-data is not zero or success.
+Each monitored server should show success rate and mean, P95 and P99 request latency, or a visible coverage gap. Name the service and signal in each panel title and include the operation when it distinguishes multiple paths. If request percentiles are unavailable and the panel plots interval averages, show P95 and P99 in the Grafana table legend and state that they summarize the plotted averages over the selected range. Compute mean from the correct sum/count population. Quantiles require actual observations or a valid distribution; do not derive them from means, average P95s across series or apply `histogram_quantile` to a non-histogram. State whether a maximum is a raw event maximum or the maximum of aggregated buckets. No-data is not zero or success.
 
 ## Health and alert policy
 

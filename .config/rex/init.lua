@@ -94,6 +94,7 @@ rex.bind(leader .. ">c", "client.tab.new")
 rex.bind(leader .. ">n", "client.tab.next")
 rex.bind(leader .. ">p", "client.tab.previous")
 rex.bind(leader .. ">,", "client.tab.rename")
+rex.bind(leader .. ">x", "client.tab.close")
 
 for index = 0, 9 do
 	rex.bind(leader .. ">" .. index, "client.tab.goto", { index = index + 1 })

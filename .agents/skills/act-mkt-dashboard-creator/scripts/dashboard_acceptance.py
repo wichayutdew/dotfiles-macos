@@ -39,8 +39,42 @@ def identity(row):
     return (row.get("sourcePage"), row.get("clientId"), row.get("context"), row.get("caller"))
 
 
+def check_server_health(services):
+    errors = []
+    if not services:
+        return ["server health needs at least one monitored service"]
+    for service in services:
+        name = service.get("service", "").strip()
+        if not name:
+            errors.append("server health needs a service name")
+            continue
+        signals = service.get("signals") or {}
+        for signal in ("success rate", "mean latency", "p95 latency", "p99 latency"):
+            item = signals.get(signal) or {}
+            title = item.get("title", "").casefold()
+            if name.casefold() not in title:
+                errors.append(f"{name} {signal} needs the service name in its panel title")
+            source = item.get("source")
+            expected_source = "request" if signal.startswith(("p95", "p99")) else "query"
+            if source == "gap" and item.get("reason", "").strip():
+                if item.get("legendCalc"):
+                    if expected_source != "request" or item["legendCalc"] != signal.split()[0]:
+                        errors.append(f"{name} {signal} legend needs the matching percentile reducer")
+                    if item.get("legendPopulation") != "interval averages in visible range":
+                        errors.append(f"{name} {signal} legend needs its interval-average population")
+                continue
+            if source != expected_source:
+                errors.append(f"{name} {signal} needs {expected_source} telemetry or a visible gap with a reason")
+            if signal.split()[0] not in title or signal.split()[1] not in title:
+                if signal != "mean latency" or "avg" not in title or "latency" not in title:
+                    errors.append(f"{name} {signal} needs the signal in its panel title")
+    return errors
+
+
 def evaluate(record):
     errors = []
+    if "serverHealth" in record:
+        errors.extend(check_server_health(record["serverHealth"]))
     titles = [row.get("title") for row in record.get("rows") or []]
     errors.extend(check_rows(titles, record.get("approvedOrder") or []))
     if record.get("controls") != "human-readable-multi-select":

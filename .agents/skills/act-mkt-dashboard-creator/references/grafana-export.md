@@ -23,6 +23,14 @@ Generate the agreed variables, sections/rows, panel layout, queries, expressions
 
 Use real datasource UIDs for a known destination or supported import inputs for a portable export. Document required selection/mapping and plugins. Import-time datasource inputs are allowed; unresolved metric names, tables or query logic are not a substitute for an operational dashboard. Export a coverage placeholder only if explicitly accepted as deferred scope and visibly labelled in the dashboard. Never claim the original measurement requirement is met by that placeholder.
 
+## Maintainable panel queries
+
+Keep the approved section order and scope. Within each section, use clear panel and target names and group related signals so the operator can trace the investigation. Use an existing team dashboard as a reference when the user supplies one.
+
+For PromQL and native WhiteFalcon, keep each target focused on one signal or a named input to a calculation. Make the metric, filters, aggregation window and calculation easy to read in Grafana. For a rate, make the numerator, denominator and minimum sample gate easy to identify. Reuse a verified query result or a shared variable for repeated mapping or filtering logic when it keeps the dashboard easier to edit. Verify that each selection still resolves to the correct series. Keep meaningful formatting and explain any complexity required for correctness in the panel description.
+
+Before handoff, inspect the longest targets in the exported JSON and look for repeated selectors, joins or calculations across panels. Check whether a maintainer can change a caller, context or time window in one clear place. Simplify unnecessary duplication and rerun the relevant checks for single, multiple, All and unmapped selections. Record the reason for any complex expression that remains.
+
 ## Alerts are a separate deliverable when the engine requires it
 
 Determine during design whether the target uses Grafana-managed rules, datasource-managed rules or a verified internal panel-alert extension. Standard dashboard JSON does not by itself provision all Grafana-managed rules, contact points and notification policies. A panel color threshold only affects visualization.
@@ -41,7 +49,7 @@ File generation is distinct from provisioning or activating alerts. State the ex
 ## Validate the result
 
 1. **Strict JSON and target structure.** Parse each file and run an available validator for the agreed target schema/version. Check IDs, required fields, unique panel/ref IDs, row membership, layout bounds and datasource/plugin references. `python3 -m json.tool <file>` checks syntax only; do not describe it as schema or import proof.
-2. **Accepted-design coverage.** Compare every requirement, variable, section and panel against the accepted revision. Check all six panel fields: name, source/query, legend/statistics, alert/no-alert decision, troubleshooting and external links. Check companion rules separately. Record intentional accepted deferrals.
+2. **Accepted-design coverage.** Compare every requirement, variable, section and panel against the accepted revision. Verify the approved section order and each section’s scope and operator capabilities. Check all six panel fields: name, source/query, legend/statistics, alert/no-alert decision, troubleshooting and external links. Check companion rules separately. Record intentional accepted deferrals.
 3. **Query semantics.** Run bounded read-only queries where access exists. Verify population, numerator/denominator alignment, units, label case, counter vs event/sample semantics, aggregation, quantile support and actual source freshness. An empty result alone does not prove a query is valid or the feature is healthy. Use exported samples/known schema when live access is unavailable and label that limit.
 4. **Variables.** Exercise default, single, multi, All, chained and no-match selections where supported; inspect rendered query interpolation. Verify whitelabel/platform/component isolation and visible shared-scope exceptions. Ensure an interactive selection cannot change alert scope.
 5. **Health and alert evaluation.** Check healthy, warning, error, zero/low sample, missing/stale, datasource error and recovery cases using historical data or isolated replay. For offline jobs check due-but-never-started, failed retry, late publication and stale serving output. For user flows check valid ineligibility/no-result, failed completion and missing join events. Do not trigger a production incident to test configuration.

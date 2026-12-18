@@ -16,6 +16,22 @@ Walk the incident on a rendered preview or an authorized target. Select one comp
 
 Navigation distinguishes clicks, visits by source and destination, and confirmed render. Client attempts stay separate from server receipts. Every required dependency, including Yoda and LLAMA when they are in scope, has verified telemetry, explicitly shared telemetry, or a named gap and the next trace.
 
+For a dashboard with server health, add `serverHealth` to the acceptance record. Include one entry per planned service with its exported panel titles. Use `query` for measured success rate and mean latency, `request` for measured request percentiles, and `gap` with a visible reason when a measurement is unavailable. For a legend fallback, include `legendCalc` and `legendPopulation`. Example:
+
+```json
+{
+  "serverHealth": [{
+    "service": "Activity Search",
+    "signals": {
+      "success rate": {"title": "Activity Search · success rate", "source": "query"},
+      "mean latency": {"title": "Activity Search · mean latency", "source": "query"},
+      "p95 latency": {"title": "Activity Search · mean latency", "source": "gap", "reason": "Request P95 unavailable", "legendCalc": "p95", "legendPopulation": "interval averages in visible range"},
+      "p99 latency": {"title": "Activity Search · mean latency", "source": "gap", "reason": "Request P99 unavailable", "legendCalc": "p99", "legendPopulation": "interval averages in visible range"}
+    }
+  }]
+}
+```
+
 Record visual inspection and runtime verification as separate results. If the target cannot be rendered, keep the best verified preview and name the import and interaction checks that remain. Architecture is a Mermaid diagram or a picture of the selected request path and its trace points. Titles use operator language, widths stay scannable, and table legends say whether a percentile is over requests or over interval aggregates.
 
 ```bash

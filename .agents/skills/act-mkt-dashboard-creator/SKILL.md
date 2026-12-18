@@ -9,6 +9,12 @@ Turn the user's feature requirements and backing evidence into a Grafana dashboa
 
 Work through **Interview → Discover → Design → Refine → Export → Validate**. Keep requirements and design in Markdown until the user explicitly accepts the current design and asks to proceed. Do not generate a dashboard JSON draft, JSON preview or alert provisioning file before that acceptance. Read-only retrieval of existing JSON for evidence is allowed. Approval to create this skill is not approval of a future dashboard design.
 
+## Start from a working reference
+
+Read [the ACTB-3031 reference and first-review checklist](references/reference-first.md) at intake. For an existing dashboard, read the user's latest accepted export or live model first. For a new one, inspect a relevant working dashboard and carry over only the patterns that fit the user’s audience, datasource and investigation order.
+
+Use the ticket, reference and supplied decisions to fill in the interview before asking questions. Bundle the remaining decisions that affect the design or measurements into one concise review. If the user asks for a localized change to an already accepted dashboard, treat that instruction as approval of the named change and replay the affected queries. Reopen design review when the change materially affects scope or measurement.
+
 ## Interview
 
 Establish these four questions in the user's language, using supplied answers rather than asking them again:
@@ -16,7 +22,7 @@ Establish these four questions in the user's language, using supplied answers ra
 1. **What dashboard would you like to create?** Clarify its audience, operational decisions and desired outcome.
 2. **What features should it include?** Identify user-facing components, platforms, offline jobs, dependencies and scope boundaries.
 3. **What counts as healthy?** Ask for healthy and unhealthy examples, existing SLI/SLO/SLA definitions, objectives, deadlines and severity expectations. If unknown, propose candidates for review; do not present guesses as existing commitments.
-4. **How many sections should it include, and how should they be grouped?** Organize sections by feature or user-facing component. Put shared information, such as common backend metrics, in a common section and link from consumers. If the user has no preferred count, suggest one with reasons and refine it together.
+4. **Which sections belong in the dashboard, in what order, and what should each cover or let an operator do?** Confirm the complete ordered list. For each section, establish the operational questions or decisions it supports, the features, platforms and data-flow stages in scope, and any boundaries or shared dependencies. Reuse answers the user already gave and ask focused follow-ups for missing detail. If the user has no preference, propose an ordered list with scope and capabilities for each section and confirm it during design review.
 
 Ask for backing information: prior investigations/results, tickets, architecture/data-flow documents, existing dashboards/alerts, example incidents and relevant repositories. Accept URLs, paths or pasted content; do not require an investigation to exist. If sources are unavailable, record the gap and continue the interview/design using explicitly labelled assumptions.
 
@@ -38,8 +44,9 @@ The proposal must include:
 
 - Dashboard purpose, included features, a data-flow diagram and measurable acceptance criteria.
 - Global variables, defaults, allowed values, dependencies and panel applicability; examples include environment, UI component, platform and whitelabel ID when supported by the sources.
-- Agreed section count/names, ordered child panels and the common dependency section where needed.
+- Agreed section names and order, scope and operator capabilities for each section, ordered child panels and shared dependencies.
 - For **every panel**: name; metric/log source and query; legends/statistics; alert setup or reason for no alert; numbered troubleshooting guidance; external investigation and mitigation links. Use `not applicable` or `unverified` with a reason instead of omitting a field.
+- A concise, readable query contract for each data panel. Follow the maintainability checks in the Grafana export guide for PromQL and WhiteFalcon.
 - SLI definitions, SLO targets, SLA meaning, alert thresholds/windows, ownership/routing, and how historical trends or error-budget reporting support improvements.
 - Defaults for time range, refresh, timezone, layout, units, thresholds, null/low-sample states and drilldowns; target schema/plugins and import prerequisites.
 - Requirement-to-panel mapping, source readiness, unsupported measurements and the exact export contents.
