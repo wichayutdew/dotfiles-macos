@@ -1,5 +1,5 @@
-# Plan the investigation
+# Plan a separately requested investigation
 
-Save `investigation-plan.md` under the bound root using the [plan template](../generic/plan-template.md); checkpoint its absolute path. Ground it in the established scope, chosen report format, current canonical report, sources and feedback. Keep evidence gaps explicit; general questions need no engineering rollout or telemetry plan.
+Use the [plan template](../generic/plan-template.md) when the user or repository requires a distinct plan or approval. Save the requested outline as `investigation-plan.md` and checkpoint its path. Reuse the scope, selected report and source references from intake. Seek approval only when required, then continue to [research](research.md).
 
-Continue directly to research unless user/AGENTS instructions require approval. Discuss new material scope choices before affected work while continuing independent research. Update the working plan when questions or evidence needs change; planning establishes neither report acceptance nor hosted-write permission.
+For other reports, keep the working questions, evidence gaps and next checks in the canonical report or task record while researching.

@@ -4,44 +4,17 @@
 
 ## Draft and approval
 
-Start with [the executable fixture](../scripts/fixtures/backlog.json), replacing all fixture values with facts from the report and read-only tracker discovery. The JSON is the structured source; render `breakdown-draft.md` from it. Preserve an explicitly selected canonical document and synchronize user edits into the JSON before rendering and approval. Never overwrite unincorporated user edits.
-
-| Field | Required contract |
-| --- | --- |
-| `schemaVersion` | `1` |
-| `sourceReport` | Canonical `reference` and immutable `version` or digest |
-| `destination` | `tracker` and at least one verified `workspace`, `team`, or `project` identity |
-| `hierarchy` | Actual `epicType`, `storyType`, `parentField`, `descriptionField`, and `acceptanceCriteriaField` (null means fourth description section) |
-| `identity.field` | Verified provider property/field that can persist and retrieve a unique operation marker; approval includes adding it to each item |
-| `relationship` | Native: `representation: native`, exact `nativeType`, `prerequisiteRole`, `dependentRole`. Approved reference fallback: `representation: reference`, exact `field` and `heading` |
-| `epic` | `title`, `flow`, nonempty `paths`, optional user-selected `metadata` |
-| `epic.paths[]` | Unique `id`, `scenario`, `expected`, `stories` IDs. Multiple stories require `check: {name, location}`; an external launch prerequisite may instead identify `externalOwner` with empty `stories` |
-| `stories[]` | Unique `S1`, `S2`, … `id`; `[repository/service]Outcome` `title` with at most ten outcome words; `sections`; optional user-selected `metadata` |
-| `sections` | Exactly `Repositories`, `Scope / goal`, `Things to do`, `Acceptance criteria`, each a nonempty array of Markdown bullet text |
-| `dependencies[]` | `prerequisite`, `dependent` story IDs and explanatory `condition`; each directed edge once |
-| `questions` | Optional array; unresolved questions block creation preparation |
-
-The validator rejects missing/unknown fields, duplicate IDs, unknown path/dependency endpoints, cycles and unusable content references. Use `{{S1.id}}` or `{{S1.url}}` in story content when a native identity is needed; those references add creation prerequisites. The epic cannot reference not-yet-created child IDs. Its approved coverage table retains stable draft labels, with their native mapping in the journal and final handoff. Native relationship creation uses confirmed endpoint IDs. External tracker prerequisites remain explicit story text or external-owner checks; automatically creating cross-project/existing-item links is not supported.
-
-```bash
-python3 "$SKILL_ROOT/scripts/backlog.py" validate --draft "$TASK_ROOT/breakdown.json"
-python3 "$SKILL_ROOT/scripts/backlog.py" lint --draft "$TASK_ROOT/breakdown.json"
-python3 "$SKILL_ROOT/scripts/backlog.py" render --draft "$TASK_ROOT/breakdown.json" --output "$TASK_ROOT/breakdown-draft.md"
-```
-
-`lint` prints JSON `warnings` and `errors`. Exit `0` when there are no errors, including when concise-story warnings remain. Exit `2` when an acceptance criterion is repeated outside its section. Set story `metadata.presentation` to `detail` only when the user asked for the longer form; that suppresses length and count warnings and does not suppress duplication or a missing multi-service flow.
-
-Rendering is read-only toward the tracker and prints `draftDigest`. After the user explicitly authorizes this exact destination, content, hierarchy, markers and relationships, record `approval.json`:
+Generate the [checked proposal](proposal-schema.md) before creation. After the user explicitly authorizes this exact destination, content, hierarchy, markers and relationships, record `approval.json`:
 
 ```json
 {"decision":"approved-create","draftDigest":"<rendered digest>","evidence":"<actual user decision and conversation reference>"}
 ```
 
 ```bash
-python3 "$SKILL_ROOT/scripts/backlog.py" prepare --draft "$TASK_ROOT/breakdown.json" --approval "$TASK_ROOT/approval.json" --journal "$TASK_ROOT/backlog-journal.json"
+python3 "$SKILL_ROOT/scripts/backlog.py" prepare --draft "$TASK_ROOT/breakdown.json" --approval "$TASK_ROOT/approval.json" --proposal "$PROPOSAL" --journal "$TASK_ROOT/backlog-journal.json"
 ```
 
-Preparation refuses unresolved questions, a mismatched approval digest or an existing journal. The journal is locked, written atomically with restrictive file permissions, and flushed before an external write. Keep the journal, its lock, and the structured draft in the task root; record their paths and summary in `.task-context.json`. Never delete a journal to retry. Changed content/destination needs approval for the affected scope and deliberate reconciliation with existing confirmed IDs; this CLI deliberately refuses automatic migration to a new digest.
+Pass the presented Markdown path as `PROPOSAL`. Preparation checks its bytes, the approval digest and open questions before starting a new journal. The journal is locked, written atomically with restrictive file permissions, and flushed before an external write. Keep the journal, its lock, and the structured draft in the task root; record their paths and summary in `.task-context.json`. Never delete a journal to retry. Changed content/destination needs approval for the affected scope and deliberate reconciliation with existing confirmed IDs; this CLI deliberately refuses automatic migration to a new digest.
 
 ## Adapter protocol
 
@@ -97,7 +70,7 @@ The adapter is responsible for truthful readback evidence and native mapping. Th
 
 ## Local executable walkthrough
 
-The [fixture adapter](../scripts/fixtures/tracker_adapter.py) is a local JSON file simulator, not a Jira/Linear client. From any directory, set `SKILL_ROOT` and a temporary `TASK_ROOT`, copy the example to `breakdown.json`, run validate/render, and create fixture-only approval evidence using its returned digest. Run prepare, then:
+The [fixture adapter](../scripts/fixtures/tracker_adapter.py) is a local JSON file simulator, not a Jira/Linear client. From any directory, set `SKILL_ROOT` and a temporary `TASK_ROOT`, copy the example to `breakdown.json`, run `propose`, and create fixture-only approval evidence using its returned digest. Run prepare, then:
 
 ```bash
 python3 "$SKILL_ROOT/scripts/backlog.py" run --draft "$TASK_ROOT/breakdown.json" --journal "$TASK_ROOT/backlog-journal.json" --adapter-json "[\"python3\",\"$SKILL_ROOT/scripts/fixtures/tracker_adapter.py\",\"$TASK_ROOT/fixture-tracker.json\"]" --limit 2

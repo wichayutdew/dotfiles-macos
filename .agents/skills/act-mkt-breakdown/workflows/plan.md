@@ -1,5 +1,5 @@
-# Plan the breakdown
+# Plan a separately requested breakdown
 
-Save `breakdown-plan.md` under the bound root using the [plan template](../generic/plan-template.md); checkpoint its absolute path while preserving investigation artifacts. Cover outcome/boundaries, candidate slices and dependencies, story requirements, tracker mapping and missing decisions.
+When the user or repository requires a separate plan, save `breakdown-plan.md` under the bound root using the [plan template](../generic/plan-template.md). Plan the outcome boundaries, independently verifiable slices and prerequisites. Checkpoint the path. Pause only for a required planning decision.
 
-Continue to the complete draft unless user/AGENTS instructions require a separate planning gate. Report acceptance is not creation approval. Update this outline when material feedback changes scope or grouping.
+Otherwise include these decisions directly in the [draft](draft.md). Report acceptance and plan approval leave the tracker-creation decision open.

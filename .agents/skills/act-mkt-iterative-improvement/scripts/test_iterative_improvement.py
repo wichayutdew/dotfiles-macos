@@ -1,4 +1,5 @@
 import copy
+import io
 import json
 from pathlib import Path
 import shutil
@@ -114,6 +115,18 @@ class IssueTests(unittest.TestCase):
                 issues.record(data, api)
             self.assertEqual(api.writes, [])
 
+    def test_verified_regression_uses_a_new_key_and_links_the_closed_issue(self):
+        data = feedback()
+        api = FakeAPI(data)
+        closed = api.add(issues.render(data)[1], state="closed")
+        data.update(problem_key="wrong-target-after-fix", regression_of=api.url(closed))
+        with self.assertRaisesRegex(ValueError, "closed"):
+            issues.record(data, api, selected=1)
+        self.assertEqual(issues.record(data, api)["action"], "created")
+        self.assertEqual(len(api.rows), 2)
+        self.assertIn("Verified regression of: " + api.url(closed), api.body(api.rows[1]))
+        self.assertEqual(len(api.writes), 1)
+
     def test_adopt_legacy_issue_without_overwriting_body(self):
         api = FakeAPI(feedback())
         row = api.add("Existing human description")
@@ -147,6 +160,109 @@ class IssueTests(unittest.TestCase):
                                  {"action": "unchanged", "url": "https://example.test/101"})
                 self.assertEqual(api.writes, [])
                 self.assertTrue(any("page=2" in request for request in api.reads))
+
+    def test_find_distinguishes_text_markers_and_evidence_across_pages(self):
+        for provider in ("gitlab", "github"):
+            with self.subTest(provider=provider):
+                data = feedback(provider)
+                api = FakeAPI(data)
+                for _ in range(99):
+                    api.add("Unrelated")
+                legacy = api.add("Old issue", state="closed")
+                api.notes[100] = [{"body": "Old note"} for _ in range(100)]
+                api.notes[100].append({"body": "Wrong HEAD in a reused checkout"})
+                marked = api.add(issues.render(data)[1])
+                if provider == "github":
+                    api.add("Wrong HEAD in PR body", pr=True)
+                data["evidence"] = "A later occurrence with a different SHA."
+                same_key = list(issues.find_candidates(data, api, ["WRONG head", "other symptom"]))
+                self.assertEqual([(row["issue"], row["state"], row["match"]) for row in same_key],
+                                 [(100, "closed", "text"), (101, marked["state"], "problem-marker")])
+                self.assertEqual(same_key[0]["url"], api.url(legacy))
+                self.assertNotIn("reused checkout", json.dumps(same_key))
+                api.notes[101].append({"body": issues.render(data)[1]})
+                exact = list(issues.find_candidates(data, api, ["unmatched text"]))
+                self.assertEqual([(row["issue"], row["match"]) for row in exact], [(101, "recorded-evidence")])
+                api.add("Unmarked reference to EXAMPLE-REVIEW")
+                self.assertEqual([row["match"] for row in issues.find_candidates(data, api, [])],
+                                 ["recorded-evidence", "text"])
+                self.assertFalse(api.writes)
+
+    def test_page_two_uses_saved_results_with_provider_unavailable(self):
+        data = feedback()
+        api = FakeAPI(data)
+        api.add("unmarked example-review with private body")
+        api.add(issues.render(data)[1])
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory) / "matches.json"
+            first = issues.discover(data, api, [], 1, store)
+            self.assertEqual((first["matches"][0]["issue"], first["total"], first["nextPage"]), (2, 2, 2))
+            acquired = store.read_bytes()
+            self.assertNotIn(b"private body", acquired)
+            self.assertEqual(store.stat().st_mode & 0o077, 0)
+            reads = list(api.reads)
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                issues.discover(data, api, [], 1, store)
+            self.assertEqual(store.read_bytes(), acquired)
+            api.rows.clear()
+            argv = ["improvement_issues.py", "page", "--snapshot", str(store), "--page", "2"]
+            with patch.object(sys, "argv", argv), patch.object(issues, "API") as provider, \
+                    patch.object(sys, "stdout", new_callable=io.StringIO) as out:
+                issues.main()
+                provider.assert_not_called()
+            second = json.loads(out.getvalue())
+            self.assertEqual((second["matches"][0]["issue"], second["nextPage"]), (1, None))
+            self.assertEqual(api.reads, reads)
+            self.assertFalse(api.writes)
+
+    def test_find_cli_refuses_partial_discovery(self):
+        data = feedback()
+        api = FakeAPI(data)
+        api.add(issues.render(data)[1])
+        last = api.add("Another issue")
+        comments = api.comments
+
+        def fail_read(row):
+            if row is last:
+                raise RuntimeError("could not read remaining comments")
+            return comments(row)
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "lesson.json"
+            source.write_text(json.dumps(data))
+            argv = ["improvement_issues.py", "find", "--input", str(source)]
+            with patch.object(sys, "argv", argv), patch.object(issues, "API", return_value=api), \
+                    patch.object(api, "comments", side_effect=fail_read), \
+                    patch.object(sys, "stdout", new_callable=io.StringIO) as out, \
+                    patch.object(sys, "stderr", new_callable=io.StringIO) as err:
+                with self.assertRaises(SystemExit) as failed:
+                    issues.main()
+                self.assertEqual(failed.exception.code, 1)
+                self.assertIn("remaining comments", err.getvalue())
+                self.assertEqual(out.getvalue(), "")
+        self.assertFalse(api.writes)
+
+    def test_reconcile_uncertain_note_without_posting_a_second_copy(self):
+        data = feedback()
+        api = FakeAPI(data)
+        issues.record(data, api)
+        data["evidence"] = "Another branch mismatch."
+        request = api.request
+
+        def accept_then_disconnect(endpoint, method="GET", payload=None):
+            result = request(endpoint, method, payload)
+            if method == "POST":
+                raise RuntimeError("lost response")
+            return result
+
+        with patch.object(api, "request", side_effect=accept_then_disconnect):
+            with self.assertRaisesRegex(RuntimeError, "lost response"):
+                issues.record(data, api)
+        candidates = list(issues.find_candidates(data, api, []))
+        self.assertEqual(candidates[0]["match"], "recorded-evidence")
+        self.assertEqual(issues.record(data, api)["action"], "unchanged")
+        self.assertEqual(len(api.writes), 2)
+        self.assertEqual(len(api.notes[1]), 1)
 
     def test_cli_payload_preserves_shell_metacharacters_and_newlines(self):
         payload = {"body": "line one\n`touch /tmp/should-not-exist` $(env) 'quoted' \\"}

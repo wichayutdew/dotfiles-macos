@@ -1,6 +1,6 @@
 # Dashboard design contract
 
-Use this contract to turn interview answers into a reviewable design. Choose the number of sections and panels from the user's feature scope; there is no fixed dashboard size or universal threshold set.
+Use this contract for new monitoring and material design changes. For a revision, update the affected requirements and reuse the accepted decisions. A bounded correction to an accepted export goes directly to [verification](grafana-export.md#validate-the-result). Choose the number of sections and panels from the user's feature scope.
 
 ## Requirements and flow coverage
 
@@ -54,6 +54,16 @@ For each panel, record all of the following. A compact inventory table may link 
 | Readiness/checks | Verified vs proposed/unavailable source, query/sample evidence, edge cases and expected output |
 
 A missing link or metric must be marked as missing during design, never filled with a plausible fabricated URL/name. Resolve required missing queries before final export or obtain acceptance of explicit deferred coverage. Use text/coverage panels only when the user accepts them as such.
+
+Draw success rate and latency as connected lines. A success-rate panel uses percent units with bounds 0–100 and a table legend containing Min and Mean. A latency panel uses a table legend containing Mean, P95 and P99. When those percentiles summarize plotted interval averages, the panel states that population and does not treat them as request-tail alerts. Measured mean, P95 and P99 use separate charts when that split is requested and supported.
+
+Keep alarms on the approved investigation panels and match each rendered legend once. Do not add a duplicate alarm panel or an aggregate helper series unless the design explicitly approves it. Save placement/component, platform and DC monitoring filters as All. Temporary investigation filters stay separate from those saved defaults.
+
+Route a confirmed customer-facing broken journey, such as failed navigation after a click, a customer-visible error or an app crash, to P0 with calls at any hour, and only after the evidence shows failed journeys or eligible demand on a fresh stream. Route a success-rate drop affecting some users to P1 with calls during office hours only. Route a mean, P95 or P99 latency SLA/SLO breach to P2 with a notification and no call. Compare the exported call behavior with the platform escalation setting for that priority. A matching priority label with the wrong call behavior fails review. P0 paging on a datasource that is unsuitable for critical alerting fails, and the rule stays pending until an eligible real-time or synthetic signal verifies the intended render, arrival, or durable outcome.
+
+The handoff records query replay, legend replay, alarm-engine execution, deployed configuration and notification delivery as separate results.
+
+For an alertable frontend behavior, record a producer-to-panel row: event and action, page and placement, source and destination platform, environment, sample evidence, metric and labels, owner, and rollout status. Reuse a suitable WhiteFalcon metric. Map an existing unmapped event only after a source sample, a stream mapping, and a tested output, without adding a duplicate producer event. When the event is missing, change the owning producer and show that it fires on the intended action or render before mapping it. Keep source and landing platform independently queryable for arrivals. Leave the alert disabled until deployment, a live series, freshness, expected volume, and evaluation are verified.
 
 Each monitored server should show success rate and mean, P95 and P99 request latency, or a visible coverage gap. Name the service and signal in each panel title and include the operation when it distinguishes multiple paths. If request percentiles are unavailable and the panel plots interval averages, show P95 and P99 in the Grafana table legend and state that they summarize the plotted averages over the selected range. Compute mean from the correct sum/count population. Quantiles require actual observations or a valid distribution; do not derive them from means, average P95s across series or apply `histogram_quantile` to a non-histogram. State whether a maximum is a raw event maximum or the maximum of aggregated buckets. No-data is not zero or success.
 

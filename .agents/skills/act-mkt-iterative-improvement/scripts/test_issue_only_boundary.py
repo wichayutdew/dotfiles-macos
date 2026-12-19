@@ -47,6 +47,14 @@ class IssueOnlyBoundaryTest(unittest.TestCase):
         self.assertFalse(decision["source_diff"])
         self.assertFalse(decision["mr"])
 
+    def test_local_capture_and_separate_implementation(self) -> None:
+        draft = boundary.decide("Capture this in a draft. Do not post the issue.")
+        self.assertEqual(draft["route"], "draft-only")
+        self.assertFalse(draft["issue_write"])
+        implement = boundary.decide("Please implement the improvement, but do not create an issue.")
+        self.assertTrue(implement["implementation_allowed"])
+        self.assertFalse(implement["issue_write"])
+
     def test_fixture_file_and_cli(self) -> None:
         fixtures = json.loads(FIXTURES.read_text(encoding="utf-8"))
         self.assertEqual(boundary.check_fixtures(fixtures), [])

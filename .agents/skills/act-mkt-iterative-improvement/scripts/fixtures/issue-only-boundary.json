@@ -51,5 +51,16 @@
       "source_diff": "allowed",
       "mr": "allowed"
     }
+  },
+  {
+    "name": "local-draft",
+    "request": "Just draft the feedback issue for my review.",
+    "expect": {
+      "route": "draft-only",
+      "issue_write": false,
+      "source_diff": false,
+      "mr": false,
+      "implementation_allowed": false
+    }
   }
 ]

@@ -10,11 +10,9 @@ Review diffs against criteria, representative siblings and callers. Reuse or ext
 
 ## Repository standards
 
-Before editing implementation or any test, read the target repository and follow its standards for that kind of change. That includes production code, unit tests, integration tests, and functional tests. Find how this repository organizes that kind of change and match it. Do not copy a class name, filename, language, or sample payload from another repository.
+Follow the applicable repository guidance recorded at intake and its representative implementation or test pattern. If the change reaches a new repository or directory, discover the guidance for that scope before editing. Record the checks actually performed for verification.
 
-Carry the intake skill record into the edit. The applicable `AGENTS.md` and `SKILL.md` requirements stay in the plan and in the pre-MR check, including the sibling implementation or test pattern being reused and the command results for that pattern. A checkout with no applicable skill keeps the recorded "none apply" finding.
-
-Select the existing test layer for the behavior under change. An external API interaction that needs verification gets integration coverage. End-to-end behavior with external connections mocked gets functional coverage. Check existing scenarios first. When they already prove the behavior, record that coverage and do not add a duplicate. Otherwise add the missing scenarios in the existing module and record the module command and result. Reuse current JSON fixtures, shared runners and dependency mocks. Do not put a hard-coded scenario assertion in a generic runner, and do not add a parallel feature-specific harness.
+Test the changed behavior through its public interface. Derive expected values and boundary fixtures from a contract, recorded dependency response or known-good case. Reuse existing scenarios, runners and mocks. When a regression needs new coverage, first exercise the failing case in the owning test module, then show the fix passes it. Use integration tests for real external contracts and functional tests for end-to-end behavior with mocked dependencies. Keep scenario assertions with the fixture and record the module command and result.
 
 Before advancing, reconcile all workers, inspect the combined tree and run required integration/shared-contract checks. Retain valid task evidence and rerun invalidated checks. Commit only when authorized and peers cannot race Git. Save task states, worker identities, owned paths, checks, commit SHA/subject or uncommitted status and remaining work in the checkpoint; return evidence under `Completed` and `Remaining`.
 

@@ -1,61 +1,21 @@
-# Work plan
+# Overview
 
-Lead with a one-sentence outcome. Use compact tables for acceptance criteria, tasks, validation and risks; short bullets for remaining details. Include an overall architecture and data-flow Mermaid diagram or picture. Keep every required field and machine-readable block in this saved artifact; link supporting evidence instead of repeating it. Present the acceptance criteria, architecture/data-flow visual, TDD overview bullets, separate E2E verification methods list and exact decision in the review conversation; the execution appendix is supporting detail, not the review surface.
+<Summarize the proposed implementation and resulting behavior in at most three sentences.>
 
-## Goal/Acceptance Criteria
-<Requested story, epic or direct requirement and its observable completion criteria. For an epic, map each criterion to its children, MR slices, dependencies, verification evidence and applicable launch prerequisites.>
+<Use one or more Mermaid diagrams or tables to show the affected flow, responsibilities, or acceptance outcomes. A table works when Mermaid cannot render.>
 
-## Flow
-<Required overall architecture and data-flow Mermaid diagram or picture showing relevant entry points, components, interfaces/dependencies, data stores where applicable, and data movement through the affected path. If Mermaid cannot render, include a picture; prose or task dependencies alone do not replace this visual.>
+# Step(s)
 
-## Decision to approve
-<Recommended choice, material alternatives/risks and the exact scoped implementation, validation and publication actions approval permits. List unresolved user choices without burying them in the execution appendix.>
+- <List the main steps the ticket owner can review for direction. Include relevant prerequisites and ordering. A step can cover a contract decision, setup, or validation as well as implementation.>
 
-## Non Goal
-<Scope boundaries and behavior outside this change.>
+# Test(s)
 
-## Repository skills
-<Paths discovered in each target checkout, whether each applies, and the requirements carried into implementation and the pre-MR check. Record `none apply` when that is the result. Name the sibling pattern reused and the existing module command for new integration or functional scenarios.>
+- <List proposed functional and regression E2E tests through the real entry points. State what each test proves and how to capture evidence. Include the happy path, relevant edge cases, and both variants for active experiments or the surviving behavior after retirement.>
+- <Propose a focused unit test only for complex, bug-prone logic. Record any tests the user or repository explicitly requires. For docs/config changes without a runnable entry point, plan a workflow walkthrough or applicable validation.>
 
-## Implementation Steps and Tests
-<Scoped changes and applicable repository guidance. Record candidate paths/symbols, fit or gap, reuse/extension/new-code decision, and owning responsibilities. Group coherent tasks and explain independence or necessary serialization.>
+Save detailed scenario inputs, expected results, repository guidance, task ownership, risks, commands and state in a linked execution record. For an epic, map criteria and children to slices, prerequisites and proof in that record. Present the material decisions and exact scoped actions for approval alongside the plan.
 
-### TDD overview
-
-- <Existing or proposed feature/E2E coverage, specific gaps requiring a focused unit test, explicit test mandates and established commands.>
-- <Red: intended failing test; green: implementation; refactor/check: cleanup and passing tests where TDD is useful.>
-- <Independent task groups whose test/implementation cycles can run in parallel; prerequisites that must finish first and shared files/resources that require sequencing. State why work is sequential when no tasks are independent.>
-- <For docs/config-only work, relevant validation and why no unit tests or forced red-green cycle apply.>
-
-| Task / deliverable | Depends on | Exclusive writable paths | Interface prerequisites | Checks / exclusive resources | Testing approach and rationale | Concurrency group |
-| --- | --- | --- | --- | --- | --- | --- |
-| <ID and coherent result> | <IDs or none> | <paths owned by this task> | <stable contracts or prerequisite results> | <commands, shared services/build outputs, combined reruns> | <TDD with benefit, or relevant validation> | <ready together or sequential reason> |
-
-<Parent scheduling: normally 2–3 independent ready workers, bounded by runtime capacity; parent owns shared-file integration and Git/index mutations. Record any explicit test mandates.>
-
-## Validation
-### E2E verification methods
-
-<List all applicable E2E methods through real local entry points, separately from unit/TDD and other checks. Include the happy path and 1–2 relevant edge cases; cover both variants for experiments. Plan API request/response captures or UI screenshots under `<workspace.root>/.artifacts/`, attached/linked from verification results. Unit tests, mocks, static checks and CI alone do not satisfy E2E evidence.>
-
-| Method / acceptance criteria | Local setup / real entry point | Inputs / actions | Expected observable result | Evidence to capture |
-| --- | --- | --- | --- | --- |
-| <Scenario and AC IDs> | <Startup command, prerequisites, local API or rendered UI> | <Executable request or browser interaction> | <Response/status, rendered behavior or actual downloaded bytes/format> | <Request/response capture or UI screenshot path> |
-
-<For docs/config-only changes with no runnable feature, explain why product E2E captures do not apply and specify a workflow/example walkthrough instead.>
-
-### Other required checks and limitations
-
-<Selected coverage and commands are recorded in `Implementation Steps and Tests`. Retain any integration, static, build and applicable current-source CI checks here, separate from the E2E list. Record the artifact/revision/environment checked and explicit waivers/limitations; reuse valid evidence and rerun checks invalidated by later changes.>
-
-## Risks/Decisions Needed
-<Material risks, required prerequisites with confirmed readiness or remaining assumptions, user-answerable decisions/actions, and required authorizations.>
-
-## Publications Contract/Metadata
-<Authorized commit/push/review actions and exact publication content/fields, or local-only restrictions; observed host, branches and template.>
-
-## Execution appendix (machine-readable)
-<Concrete worker/check/publication commands and verified repository identities. Retain current scope/decisions, approval or scoped exception evidence, completed actions and remaining work in one task record. An approved existing context retains its actual paths and relevant prior edits; the layout below is the new-workspace default.>
+Use this YAML in the linked execution record.
 
 ```yaml
 workspace: {launchDirectory: <absolute-invoking-cwd>, workId: <ticket-id-or-short-summary>, workIdSource: <tracker-or-summary>, root: <launchDirectory/workId>}

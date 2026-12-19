@@ -246,6 +246,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('actions')
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--with-digest', action='store_true', help='Include the exact action-file digest with the reconciliation results.')
     parser.add_argument('--approved-sha256')
     parser.add_argument('--journal')
     args = parser.parse_args()
@@ -263,6 +264,8 @@ def main():
     journal = Journal(args.journal or str(path) + '.delivery.json', digest, document, not args.dry_run)
     try:
         result, code = publish(HostAPI(document['kind'], document['host']), document, journal, args.dry_run)
+        if args.with_digest:
+            result = {"actionsSha256": digest, "results": result}
         print(json.dumps(result, indent=2))
         return code
     finally:

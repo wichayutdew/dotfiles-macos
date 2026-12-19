@@ -58,7 +58,7 @@ def publication(kind='gitlab'):
     evidence = {'revision': SHA, 'environment': 'local API', 'criteria': ['AC-1'], 'scenarios': [
         {'scenario': 'happy path', 'status': 'passed', 'observed': '200 with new field', 'evidence': '[response](https://example.org/response)', 'criteria': ['AC-1']},
     ]}
-    return dict(kind=kind, host='example.org', sourceProject='team/fork', targetProject='team/repo', sourceBranch='topic', targetBranch='main', expectedHeadSha=SHA, expectedTargetSha=BASE, title='feat: implement outcome', description='Exact\nmultiline body\n' + delivery.render_evidence(evidence), evidence=evidence, draft=True)
+    return dict(kind=kind, host='example.org', sourceProject='team/fork', targetProject='team/repo', sourceBranch='topic', targetBranch='main', expectedHeadSha=SHA, expectedTargetSha=BASE, title='[DEMO-1] Implement outcome', jiraTicket='DEMO-1', repositoryTemplate=True, description='Exact\nmultiline body\n' + delivery.render_evidence(evidence), evidence=evidence, draft=True)
 
 
 class DeliveryTests(unittest.TestCase):
@@ -151,7 +151,7 @@ class DeliveryTests(unittest.TestCase):
                 {'scenario': 'CI', 'status': 'passed', 'observed': 'required jobs passed', 'evidence': '[pipeline](https://example.test/pipeline)'},
                 {'scenario': 'CI', 'status': 'pending', 'observed': 'still waiting', 'superseded': True},
             ],
-            'screenshots': ['![result](https://example.test/proof.png)'],
+            'screenshots': [{'image': '![confirmed price](https://example.test/proof.png)', 'explanation': 'The price page shows the shared pricing path.'}],
             'limitations': ['Calendar has no fixture'],
             'history_links': ['[earlier notes](https://example.test/notes)'],
             'chronology': ['First we thought the model was missing.', 'Then CI was pending.'],
@@ -161,6 +161,9 @@ class DeliveryTests(unittest.TestCase):
         self.assertIn('Pricing follows the shared path.', rendered)
         self.assertIn('required jobs passed', rendered)
         self.assertIn('https://example.test/proof.png', rendered)
+        self.assertIn('| Screenshot | Explanation |', rendered)
+        self.assertIn('| ![confirmed price](https://example.test/proof.png) | The price page shows the shared pricing path. |', rendered)
+        self.assertEqual(rendered.count('## Image proof'), 1)
         self.assertIn('https://example.test/notes', rendered)
         self.assertIn('Calendar has no fixture', rendered)
         self.assertNotIn('pipeline running', rendered)
@@ -178,12 +181,34 @@ class DeliveryTests(unittest.TestCase):
                 {'scenario': 'booking', 'status': 'failed', 'observed': 'second capture failed'},
                 {'scenario': 'booking', 'status': 'passed', 'observed': 'current capture passed', 'evidence': '[shot](https://example.test/shot.png)'},
             ],
-            'screenshots': ['![booking](https://example.test/shot.png)'],
+            'screenshots': [{'image': '![selected offer](https://example.test/shot.png)', 'explanation': 'The booking form shows the selected offer.'}],
         })
         self.assertIn('current capture passed', rendered)
         self.assertNotIn('first capture failed', rendered)
         self.assertNotIn('second capture failed', rendered)
         self.assertEqual(rendered.count('- booking:'), 1)
+
+    def test_screenshot_table_rejects_links_previews_and_blank_explanations(self):
+        base = {
+            'behavior': 'The page shows the result.',
+            'validation': [{'scenario': 'view', 'status': 'passed', 'observed': 'visible result'}],
+            'attachments': ['[trace](https://example.test/trace.json)'],
+        }
+        accepted = delivery.render_owned_summary(dict(base, screenshots=[
+            {'image': '![happy path](https://example.test/one.png)', 'explanation': 'Happy path shows the confirmed booking.'},
+            {'image': '![empty state](https://example.test/two.png)', 'explanation': 'Empty state shows no offers.'},
+        ]))
+        self.assertEqual(accepted.count('!['), 2)
+        self.assertIn('[trace](https://example.test/trace.json)', accepted)
+        self.assertNotIn('## Image proof\n\n[trace]', accepted)
+        for screenshots, message in (
+            (['[Screenshot](https://example.test/one.png)'], 'link-only screenshot'),
+            (['<details><summary>preview</summary>![shot](https://example.test/one.png)</details>'], 'collapsed screenshot preview'),
+            ([{'image': '![shot](https://example.test/one.png)', 'explanation': '   '}], 'screenshot needs an inline image and explanation'),
+            ([{'image': '[shot](https://example.test/one.png)', 'explanation': 'Shows the page.'}], 'link-only screenshot'),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                delivery.render_owned_summary(dict(base, screenshots=screenshots))
 
     def test_publish_evidence_covers_each_criterion_at_current_head(self):
         data = {'revision': SHA, 'environment': 'local API', 'criteria': ['AC-1', 'AC-2'], 'scenarios': [
@@ -210,6 +235,27 @@ class DeliveryTests(unittest.TestCase):
         no_link['scenarios'][0]['evidence'] = 'unit tests passed'
         with self.assertRaisesRegex(ValueError, 'HTTPS link'):
             delivery.check_evidence(no_link, SHA)
+
+    def test_fallback_creation_requires_per_criterion_proof(self):
+        data = publication()
+        data['repositoryTemplate'] = False
+        data['evidence']['criteria'] = ['Return the new field']
+        data['evidence']['scenarios'][0]['criteria'] = ['Return the new field']
+        table = delivery.render_evidence(data['evidence'], by_criterion=True)
+        data['description'] = (
+            '# Jira ticket\nhttps://jira.example.org/browse/DEMO-1\n\n'
+            '# Problem(s) / Goal(s)\nThe response omits the field.\n\n'
+            '# Benefit(s)\nClients can display the field.\n\n'
+            '# Change(s)\n- Return the field.\n\n'
+            '# Acceptance criteria(s)\n' + table
+        )
+        self.assertIn('| Return the new field | 200 with new field<br>[response]', table)
+        with tempfile.TemporaryDirectory() as directory:
+            api = FakeAPI()
+            self.assertEqual(delivery.upsert(data, api, Path(directory) / 'journal.json', True)['status'], 'created')
+        data['description'] = data['description'].replace('200 with new field', 'Pending')
+        with self.assertRaisesRegex(ValueError, 'current verified proof'):
+            delivery.validate(data)
 
     def test_publication_rejects_missing_proof_in_description(self):
         data = publication()

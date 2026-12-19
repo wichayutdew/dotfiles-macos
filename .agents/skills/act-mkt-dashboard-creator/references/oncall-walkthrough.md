@@ -1,5 +1,9 @@
 # On-call walkthrough
 
+The bundled acceptance CLI checks two record shapes. The client on-call shape covers component selection, navigation, service calls and dependency health. An A/B diagnostic table uses `"profile": "diagnostic"` and the runtime evidence described below. For other dashboards, apply the [export checks](grafana-export.md#validate-the-result) to the accepted requirements. For a bounded edit, reuse the matching profile record if one exists and refresh the affected evidence at the final digest.
+
+## Client on-call dashboard
+
 During design, capture one concrete incident and the ordered path a responder follows from the symptom to the failing boundary. Each stage names the visible control, the evidence it must show, how to read it and the next action. Per-component paths stay in that workflow. They do not become extra top-level inventory rows.
 
 Before handoff, check the generated JSON against the approved section order. For the ACTB-3031 profile the top-level rows are exactly:
@@ -33,6 +37,12 @@ For a dashboard with server health, add `serverHealth` to the acceptance record.
 ```
 
 Record visual inspection and runtime verification as separate results. If the target cannot be rendered, keep the best verified preview and name the import and interaction checks that remain. Architecture is a Mermaid diagram or a picture of the selected request path and its trace points. Titles use operator language, widths stay scannable, and table legends say whether a percentile is over requests or over interval aggregates.
+
+## Runtime evidence for either profile
+
+A runtime-ready claim names the final export digest, the Grafana surface, panel and variable status, the replayed query, and the observed result class. Explore-only proof, a stale digest, a panel or variable error, or a SELECT that changed after replay fails. Partitioned warehouse evidence covers milliseconds-to-seconds conversion, an hour boundary, and midnight in the configured timezone. A sentinel partition taken from a real selected date fails. Empty valid results, resource limits, and query errors stay distinct. The five-section on-call example keeps those scoped checks. A diagram passes only when its format renders in the target. An HTML page does not satisfy a Grafana JSON deliverable.
+
+The diagnostic table may have no alerts. Include both arms' eligible counts, the attributed difference and reproduction settings. Distinguish zero outcomes among eligible units from unassigned events. Run the helper from the skill directory for either supported profile.
 
 ```bash
 python3 scripts/dashboard_acceptance.py check --record <walkthrough.json>

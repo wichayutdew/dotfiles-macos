@@ -1,6 +1,6 @@
 # Grafana export and validation
 
-Read this after the user accepts the current dashboard design. Export the actual approved dashboard; do not use a universal hardcoded template, UID, datasource, section count or threshold set.
+Use the current accepted design or the requested bounded edit to an accepted dashboard. Start from its latest export and preserve user edits.
 
 ## Establish the target format
 
@@ -29,7 +29,7 @@ Keep the approved section order and scope. Within each section, use clear panel 
 
 For PromQL and native WhiteFalcon, keep each target focused on one signal or a named input to a calculation. Make the metric, filters, aggregation window and calculation easy to read in Grafana. For a rate, make the numerator, denominator and minimum sample gate easy to identify. Reuse a verified query result or a shared variable for repeated mapping or filtering logic when it keeps the dashboard easier to edit. Verify that each selection still resolves to the correct series. Keep meaningful formatting and explain any complexity required for correctness in the panel description.
 
-Before handoff, inspect the longest targets in the exported JSON and look for repeated selectors, joins or calculations across panels. Check whether a maintainer can change a caller, context or time window in one clear place. Simplify unnecessary duplication and rerun the relevant checks for single, multiple, All and unmapped selections. Record the reason for any complex expression that remains.
+When designing or changing queries, inspect the affected targets for repeated selectors, joins or calculations. Verify the final queries for single, multiple, All and unmapped selections where supported. Keep changes within the accepted scope.
 
 ## Alerts are a separate deliverable when the engine requires it
 
@@ -48,12 +48,20 @@ File generation is distinct from provisioning or activating alerts. State the ex
 
 ## Validate the result
 
-1. **Strict JSON and target structure.** Parse each file and run an available validator for the agreed target schema/version. Check IDs, required fields, unique panel/ref IDs, row membership, layout bounds and datasource/plugin references. `python3 -m json.tool <file>` checks syntax only; do not describe it as schema or import proof.
+Run `python3 scripts/export_diff.py FINAL [--base ACCEPTED]` on each saved JSON artifact. It parses the file, hashes its bytes and, given a base, lists added, removed or replaced JSON paths by key and array index. If `omitted` is positive, use `--all-paths` to inspect the remainder. An added or removed subtree is listed at its root.
+
+For edits, follow changed fields into transformations, overrides, alerts and external consumers. Replay supported default, single, multi, All and unmapped selections for affected queries. Check linked rules with their fixed scope and route. Keep reused evidence at its original revision. Bind new runtime proof to the returned final digest.
+
+For a new dashboard, check the accepted scope:
+
+1. **Target structure.** Run the available target schema validator. Check panel and target IDs, row membership, layout bounds and datasource/plugin mappings. Successful JSON parsing establishes syntax only.
 2. **Accepted-design coverage.** Compare every requirement, variable, section and panel against the accepted revision. Verify the approved section order and each section’s scope and operator capabilities. Check all six panel fields: name, source/query, legend/statistics, alert/no-alert decision, troubleshooting and external links. Check companion rules separately. Record intentional accepted deferrals.
 3. **Query semantics.** Run bounded read-only queries where access exists. Verify population, numerator/denominator alignment, units, label case, counter vs event/sample semantics, aggregation, quantile support and actual source freshness. An empty result alone does not prove a query is valid or the feature is healthy. Use exported samples/known schema when live access is unavailable and label that limit.
 4. **Variables.** Exercise default, single, multi, All, chained and no-match selections where supported; inspect rendered query interpolation. Verify whitelabel/platform/component isolation and visible shared-scope exceptions. Ensure an interactive selection cannot change alert scope.
 5. **Health and alert evaluation.** Check healthy, warning, error, zero/low sample, missing/stale, datasource error and recovery cases using historical data or isolated replay. For offline jobs check due-but-never-started, failed retry, late publication and stale serving output. For user flows check valid ineligibility/no-result, failed completion and missing join events. Do not trigger a production incident to test configuration.
-6. **Rendering/import compatibility.** Use an available offline renderer, supported dry-run validator or already-authorized isolated instance. Inspect section order, collapse behavior, legends, units, thresholds, guide readability and drilldown links. A live import is a write even if intended only as validation; obtain authorization if not already supplied. If no renderer/import environment exists, report static validation and live rendering as unverified rather than claiming successful import.
+6. **Chart defaults and alert routing.** Check the approved axes, legends, saved filters and escalation behavior. For the [client on-call profile](oncall-walkthrough.md), verify connected lines, the 0–100 percent success axis, table legend reducers, saved All filters, direct legend alarms and P0/P1/P2 calls against platform settings. Its helper checks these when the record includes `charts`, `customerImpact` or `alarmReview`.
+7. **Final export runtime.** Bind the renderer result to the export digest. Replay the final panel request, including default and representative selections, and for partitioned SQL check resolved boundaries and the configured maximum. Prefer a populated example with its exact filters and time window. Mark unavailable verification explicitly.
+8. **Rendering/import compatibility.** Use an available offline renderer, supported dry-run validator or already-authorized isolated instance. Inspect section order, collapse behavior, legends, units, thresholds, guide readability and drilldown links. A live import is a write even if intended only as validation; obtain authorization if not already supplied. If no renderer/import environment exists, report static validation and live rendering as unverified rather than claiming successful import.
 
 Fix defects within the accepted design and rerun the affected checks. A material scope/measurement/alert change returns to design review. If a required query/schema cannot be established, keep the output labelled incomplete and resolve the blocker or an explicit scope revision; do not call an invalid skeleton ready for import.
 

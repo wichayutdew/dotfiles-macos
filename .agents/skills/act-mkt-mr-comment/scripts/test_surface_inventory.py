@@ -56,6 +56,19 @@ class SurfaceInventoryTest(unittest.TestCase):
         narrative = ", ".join(ENDPOINTS)
         self.assertEqual(inventory.check_inventory(complete_record(narrative)), [])
 
+    def test_callback_caller_uses_its_actual_input_source(self) -> None:
+        callback = {
+            "endpoint": "CompletionCallback",
+            "reachable": True,
+            "expected_call": "completed operation",
+            "fixture": "callback/already-completed",
+            "assertion": "verified",
+        }
+        record = {"discovered_endpoints": ["CompletionCallback"], "rows": [callback]}
+        self.assertTrue(inventory.check_inventory(record))
+        callback["input_source"] = "operation ID from the callback"
+        self.assertEqual(inventory.check_inventory(record), [])
+
     def test_calendar_is_reachable_without_a_fixture(self) -> None:
         record = complete_record(", ".join(ENDPOINTS))
         calendar = next(item for item in record["rows"] if item["endpoint"] == "Calendar")

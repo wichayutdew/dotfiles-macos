@@ -1,6 +1,6 @@
 # Five-pillar review
 
-Every review produces this report during the review stage. The plan stage presents it and turns eligible items into exact proposed comments. Publication posts only comments a human has approved. This skill never approves, merges, or resolves the MR. The advisory verdict is not an approval.
+Every review produces this report during the review stage. When hosted actions are needed, the plan stage turns eligible items into exact proposed comments. Publication posts only comments a human has approved. This skill never approves, merges, or resolves the MR. The advisory verdict is not an approval.
 
 Apply the checklists to the change under review. Skip a check the diff cannot affect, and say why it was not relevant. Do not audit the rest of the repository.
 
@@ -115,7 +115,7 @@ A gap on a core acceptance point, or on a risky path (data loss, wrong data writ
 
 ## Unit tests
 
-When a relevant unit-test command can run in the fetched clone, run it. Do not commit, push, reset, or edit product code. Record the exact command and whether it passed or failed. When the command needs a missing toolchain, credentials, or a mutation of tracked files, do not run it. Say why. Green or pending CI does not replace this record, and CI does not gate the review.
+Run feasible relevant unit tests in the pinned checkout. A re-review can reuse a prior run when its source, dependencies, command, fixtures and applicable contract still match. Record its provenance. Do not commit, push, reset, or edit product code. Record the exact command and whether it passed or failed. When the command needs a missing toolchain, credentials, or a mutation of tracked files, do not run it. Say why. Green or pending CI does not replace this record, and CI does not gate the review.
 
 ## Re-review
 

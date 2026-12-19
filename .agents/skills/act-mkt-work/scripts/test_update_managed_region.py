@@ -52,7 +52,7 @@ class TestSectionPlacement(unittest.TestCase):
                 {'scenario': 'CI', 'status': 'pending', 'observed': 'pipeline running'},
                 {'scenario': 'CI', 'status': 'passed', 'observed': 'required jobs passed', 'evidence': '[pipeline](https://example.test/pipeline)'},
             ],
-            'screenshots': ['![result](https://example.test/proof.png)'],
+            'screenshots': [{'image': '![confirmed price](https://example.test/proof.png)', 'explanation': 'The price page shows the shared pricing path.'}],
             'chronology': ['First we thought the model was missing.'],
         })
         self.table.write_text(summary)

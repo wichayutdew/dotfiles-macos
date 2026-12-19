@@ -2,7 +2,7 @@
 
 Use the request and complete fetch evidence. Review locally without publishing or editing product code; CI never gates review.
 
-Before the diff, read title/description/linked requirements and enumerate their claims. Flag ambiguity or conflict that affects the verdict, resolving material interpretation with the user while continuing independent evidence work. Show base/head and a concise approach in conversation: acceptance criteria, five pillars, boundaries and planned checks (including feasible unit tests), with a useful flow diagram. This read-only approach is not a separate approval gate.
+Use the requirements saved at fetch to select checks. For re-review, first compare the prior and current base, head, requirements, discussions and proof. Carry forward checks whose inputs and exercised path still match. Rerun checks affected by the delta, including consumers outside the diff. Resolve interpretation with the user when it would change the verdict, and continue independent evidence work. Include base, head, scope and material limitations with the findings. A diagram is useful when it explains a changed flow.
 
 ## Evidence and judgment
 
@@ -16,11 +16,11 @@ Before the diff, read title/description/linked requirements and enumerate their 
 
 Apply every relevant checklist and the report/required-change rules in [five-pillar review](../generic/review-pillars.md): description match, security, performance, design/data correctness, and test gaps. This reference defines coverage marks/ratio, pass versus unverified, blocking versus advisory, exact comment expectations and re-review behavior; do not duplicate its schema.
 
-For material scenarios, inspect observed test results and verify revision applicability. Plans, bare CI badges and “not run” do not prove behavior. Request the specific missing/inaccessible/stale result even on a clean diff; reuse an existing request rather than duplicating it. A demonstrated failure follows the finding path.
+For a material user, API or event outcome, use the [acceptance evidence guide](../generic/acceptance-evidence.md) to distinguish a code match, a test assertion and an observed result. Verify proof at each changed boundary. Reuse an existing request for missing or stale proof and test a demonstrated failure against the finding criteria.
 
 Run feasible relevant unit tests in the clone; record exact command/result or why unavailable. Do not commit, push, reset or mutate tracked product files to run tests. Required findings must include severity, tight `file:line@SHA`, trigger, baseline/new contract, demonstrated impact, evidence/counter-evidence, concrete fix and verification limits. A core/risky test-gap block instead identifies uncovered behavior, why it matters and a given/when/then test; no already-failing test is required. Keep uncertainty outside publishable findings. Optional nits name location, repository evidence, maintenance benefit and concrete change.
 
-`ready`: report complete, including empty required-change/nit/evidence-request lists and exactly `no blocking issue found` or `blocking: <reason>`. Missing author proof proceeds as an evidence request. `gaps`: existing host data omitted from fetch; name it. `handoff`: transient read failure. `blocked`: decision-critical evidence cannot safely be obtained.
+`done`: return the report for author-side or local-only review, or when no new hosted action remains. `ready`: proceed to plan for new hosted actions. Use explicit required-change, nit and evidence-request lists and exactly `no blocking issue found` or `blocking: <reason>`. Missing author proof proceeds as an evidence request. `gaps`: existing host data omitted from fetch; name it. `handoff`: transient read failure. `blocked`: decision-critical evidence cannot safely be obtained.
 
 ## Required response
 

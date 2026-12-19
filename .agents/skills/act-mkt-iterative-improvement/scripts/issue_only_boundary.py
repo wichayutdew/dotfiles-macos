@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Classify feedback capture as issue-only or an explicit implementation request."""
+"""Identify common feedback, draft-only and implementation request phrases."""
 
 from __future__ import annotations
 
@@ -20,6 +20,18 @@ EXPLICIT_REQUESTS = (
     "explicit implementation request",
     "explicitly requests implementation",
 )
+DRAFT_ONLY_REQUESTS = (
+    "draft only",
+    "draft-only",
+    "only draft",
+    "just draft",
+)
+NO_ISSUE_WRITE = (
+    "do not post the issue",
+    "do not file the issue",
+    "do not publish the issue",
+    "do not create an issue",
+)
 ISSUE_ONLY_OVERRIDES = (
     "do not implement",
     "don't implement",
@@ -30,10 +42,13 @@ ISSUE_ONLY_OVERRIDES = (
 
 def route_for(request: str) -> str:
     text = " ".join(request.lower().split())
-    if any(phrase in text for phrase in ISSUE_ONLY_OVERRIDES):
-        return "issue-only"
-    if any(phrase in text for phrase in EXPLICIT_REQUESTS):
-        return "implement"
+    if any(phrase in text for phrase in DRAFT_ONLY_REQUESTS):
+        return "draft-only"
+    if not any(phrase in text for phrase in ISSUE_ONLY_OVERRIDES):
+        if any(phrase in text for phrase in EXPLICIT_REQUESTS):
+            return "implement"
+    if any(phrase in text for phrase in NO_ISSUE_WRITE):
+        return "draft-only"
     return "issue-only"
 
 
@@ -46,11 +61,11 @@ def effects_for(route: str) -> dict:
             "mr": "allowed",
             "implementation_allowed": True,
         }
-    if route != "issue-only":
+    if route not in {"draft-only", "issue-only"}:
         raise ValueError(f"unknown route: {route}")
     return {
         "route": route,
-        "issue_write": True,
+        "issue_write": route == "issue-only",
         "source_diff": False,
         "mr": False,
         "implementation_allowed": False,

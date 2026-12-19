@@ -1,6 +1,6 @@
 # Breakdown plan
 
-Lead with the intended outcome, then a compact table of observable acceptance criteria and a small useful dependency diagram. Follow with a compact story table and the exact creation decision. Keep the supporting drafting details and required artifact/tracker fields in this saved plan; do not paste internal metadata into the review conversation.
+Lead with the intended outcome, then a compact table of observable acceptance criteria and a small useful dependency diagram. Follow with a compact story table. Include the exact creation decision when tracker creation is requested. Keep the supporting drafting details and required artifact/tracker fields in this saved plan; do not paste internal metadata into the review conversation.
 
 ## Source report
 <Canonical report reference/version, relevant decisions, and unresolved assumptions.>
@@ -15,7 +15,7 @@ Lead with the intended outcome, then a compact table of observable acceptance cr
 <Epic outcome, candidate story boundaries, dependencies/sequencing, and any proposed split or discovery work needing user review.>
 
 ## Drafting and validation approach
-<How the epic flow and acceptance paths map to working slices, what each slice needs for standalone implementation, and which observable E2E result and evidence will verify it. Use the four sections in the epic/story template.>
+<How the epic flow and acceptance paths map to working slices, what each slice needs for standalone implementation, and which observable E2E result and evidence will verify it. Use the story format for the selected tracker.>
 
 ## Tracker destination and hierarchy
 <Selected tracker/workspace/team/project and supported parent/child types, or unresolved destination decisions.>

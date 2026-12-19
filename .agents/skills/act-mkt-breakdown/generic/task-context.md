@@ -1,6 +1,6 @@
 # Task checkpoint CLI
 
-Use this skill's `scripts/task_context.py` to write `<workspace.root>/.task-context.json` after each stage and confirmed/unconfirmed action. It validates the shared envelope, locks writes, replaces the file atomically and preserves unrelated fields. Workflow-specific evidence remains required by the stages; structural validation cannot establish authorization or truth.
+Use this skill's `scripts/task_context.py` to write `<workspace.root>/.task-context.json` for durable progress, handoffs and confirmed or unconfirmed actions. Combine consecutive read-only stages into one checkpoint when they produce one saved result. It validates the shared envelope, locks writes, replaces the file atomically and preserves unrelated fields. Workflow-specific evidence remains required by the stages; structural validation cannot establish authorization or truth.
 
 - New record: `python3 scripts/task_context.py init <absolute-context> --input <complete-context.json>`.
 - Read/validate: `python3 scripts/task_context.py validate <absolute-context>` returns the content digest.

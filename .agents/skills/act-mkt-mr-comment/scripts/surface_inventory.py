@@ -62,8 +62,9 @@ def check_inventory(record: dict) -> list[str]:
                 findings.append(f"{endpoint}: no_fixture cannot claim fixture evidence")
             if row.get("reachable") is not True:
                 findings.append(f"{endpoint}: no_fixture must still record that the endpoint is reachable")
-        if not row.get("pricing_source") or not row.get("expected_call"):
-            findings.append(f"{endpoint}: pricing source and expected call condition are required")
+        input_source = row.get("input_source") or row.get("pricing_source")
+        if not input_source or not row.get("expected_call"):
+            findings.append(f"{endpoint}: input source and expected call condition are required")
     narrative = record.get("narrative") or ""
     if len(discovered) > 1:
         omitted = mentioned_missing(narrative, active)

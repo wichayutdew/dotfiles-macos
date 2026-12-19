@@ -6,13 +6,14 @@ import sys
 from urllib.parse import quote, urlsplit
 
 from host_cli import HostAPI, HostError
+from review_metadata import description_matches, validate_description, validate_title
 from task_context import digest, locked, read_json, write_json
 
 
 def validate(data):
     if not isinstance(data, dict) or data.get('kind') not in ('gitlab', 'github'):
         raise ValueError('kind must be gitlab or github')
-    allowed = {'kind', 'host', 'sourceProject', 'targetProject', 'sourceBranch', 'targetBranch', 'expectedHeadSha', 'expectedTargetSha', 'title', 'description', 'draft', 'evidence'}
+    allowed = {'kind', 'host', 'sourceProject', 'targetProject', 'sourceBranch', 'targetBranch', 'expectedHeadSha', 'expectedTargetSha', 'title', 'description', 'draft', 'evidence', 'jiraTicket', 'repositoryTemplate'}
     if set(data) - allowed:
         raise ValueError('unknown publication fields: ' + ', '.join(sorted(set(data) - allowed)))
     for key in ('host', 'sourceProject', 'targetProject', 'sourceBranch', 'targetBranch', 'expectedHeadSha', 'title'):
@@ -30,12 +31,18 @@ def validate(data):
     for field in ('expectedHeadSha', 'expectedTargetSha'):
         if field in data and not re.fullmatch(r'(?:[a-f0-9]{40}|[a-f0-9]{64})', data[field]):
             raise ValueError(f'{field} must be a full SHA')
-    if not re.fullmatch(r'(?:Draft: )?(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^\n]+\))?!?: [^\n]+', data['title']):
-        raise ValueError('title must be a Conventional Commit title')
+    validate_title(data['title'], data.get('jiraTicket'))
     if not isinstance(data.get('description', ''), str) or not isinstance(data.get('draft', True), bool):
         raise ValueError('invalid description or draft flag')
     check_evidence(data.get('evidence'), data['expectedHeadSha'])
-    if render_evidence(data['evidence']).strip() not in data['description']:
+    repository_template = data.get('repositoryTemplate')
+    validate_description(data['description'], data.get('jiraTicket'), repository_template)
+    if repository_template:
+        for scenario in data['evidence']['scenarios']:
+            links = re.findall(r'\[[^\]]+\]\((https://[^\s)]+)\)', scenario['evidence'])
+            if any(link not in data['description'] for link in links):
+                raise ValueError('review description must contain current verified proof')
+    elif render_evidence(data['evidence'], by_criterion=True).strip() not in data['description']:
         raise ValueError('review description must contain current verified proof')
     return data
 
@@ -93,10 +100,7 @@ def verify_creation(api, row, data):
         title = 'Draft: ' + title
     expected = data.get('description', '')
     observed = row.get('description' if api.kind == 'gitlab' else 'body', '')
-    bodies = [expected]
-    if getattr(api, 'proxy', False):
-        bodies.append(expected.rstrip() + '\n\n> ✅ _Done by CodeMaster_')
-    if row.get('title') != title or observed not in bodies:
+    if row.get('title') != title or not description_matches(expected, observed, proxy_footer=getattr(api, 'proxy', False)):
         raise ValueError('created review content differs from approved payload')
     if api.kind == 'github' and row.get('draft') is not data.get('draft', True):
         raise ValueError('created review draft state differs from approved payload')
@@ -157,7 +161,7 @@ def upsert(data, api, journal, apply=False):
     return result
 
 
-def render_evidence(data):
+def render_evidence(data, *, by_criterion=False):
     def cell(value):
         if not isinstance(value, str) or not value.strip():
             raise ValueError('evidence fields must be nonempty strings')
@@ -165,6 +169,16 @@ def render_evidence(data):
     rows = data.get('scenarios')
     if not isinstance(rows, list) or not rows:
         raise ValueError('at least one scenario required')
+    if by_criterion:
+        check_evidence(data, data.get('revision'))
+        result = ['| Acceptance criteria | Proof |', '| --- | --- |']
+        for criterion in data['criteria']:
+            proof = '<br>'.join(
+                f"{cell(row['observed'])}<br>{cell(row['evidence'])}"
+                for row in rows if criterion in row['criteria']
+            )
+            result.append(f'| {cell(criterion)} | {proof} |')
+        return '\n'.join(result) + '\n'
     result = [f"Revision: {cell(data.get('revision'))} · Environment: {cell(data.get('environment'))}", '', '| Scenario | Result |', '| --- | --- |']
     for row in rows:
         if row.get('status') not in ('passed', 'failed', 'pending', 'unverified', 'waived'):
@@ -177,6 +191,35 @@ def render_evidence(data):
         label = cell(row.get('scenario')) + (f" ({', '.join(cell(item) for item in criterion_ids)})" if criterion_ids else '')
         result.append(f"| {label} | {row['status']}: {observation}" + (f'<br>{proof}' if proof else '') + ' |')
     return '\n'.join(result) + '\n'
+
+
+def screenshot_row(shot):
+    if isinstance(shot, str):
+        text = shot.strip()
+        lowered = text.lower()
+        if '<details' in lowered or '</details>' in lowered:
+            raise ValueError('collapsed screenshot preview')
+        if text.startswith('[') and '](' in text:
+            raise ValueError('link-only screenshot')
+        raise ValueError('screenshot needs an inline image and explanation')
+    if not isinstance(shot, dict):
+        raise ValueError('screenshot row required')
+    image = shot.get('image')
+    explanation = shot.get('explanation')
+    if not isinstance(image, str) or not image.strip() or not isinstance(explanation, str) or not explanation.strip():
+        raise ValueError('screenshot needs an inline image and explanation')
+    image = image.strip()
+    explanation = explanation.strip()
+    blob = f'{image} {explanation}'.lower()
+    if '<details' in blob or '</details>' in blob:
+        raise ValueError('collapsed screenshot preview')
+    if not re.fullmatch(r'!\[[^\]\n]+\]\(https://[^\s)]+\)', image):
+        if re.fullmatch(r'\[[^\]\n]+\]\(https://[^\s)]+\)', image):
+            raise ValueError('link-only screenshot')
+        raise ValueError('screenshot must render inline')
+    if '|' in explanation or '\n' in explanation:
+        raise ValueError('screenshot explanation must be one table cell')
+    return image, explanation
 
 
 def render_owned_summary(data):
@@ -215,12 +258,20 @@ def render_owned_summary(data):
     if data.get('image_proof') != 'not_applicable' and (not isinstance(shots, list) or not shots):
         raise ValueError('visible image proof required')
     if shots:
-        lines.extend(['', '## Image proof'])
+        lines.extend(['', '## Image proof', '', '| Screenshot | Explanation |', '| --- | --- |'])
         for shot in shots:
-            image = cell(shot)
-            if '](' not in image:
-                raise ValueError('screenshot must be a markdown link or image')
-            lines.append(image)
+            image, explanation = screenshot_row(shot)
+            lines.append(f'| {image} | {explanation} |')
+    attachments = data.get('attachments') or []
+    if attachments:
+        lines.extend(['', '## Supporting files'])
+        for item in attachments:
+            link = cell(item)
+            if link.startswith('![') or '<details' in link.lower():
+                raise ValueError('supporting file must stay a link')
+            if '](' not in link:
+                raise ValueError('supporting file must be a link')
+            lines.append(link)
     limitations = data.get('limitations') or []
     if limitations:
         lines.extend(['', '## Unresolved limitations'])
@@ -253,7 +304,7 @@ def render_owned_summary(data):
 def check_evidence(data, expected_revision):
     if not isinstance(data, dict):
         raise ValueError('evidence object required')
-    if data.get('revision') != expected_revision:
+    if not isinstance(expected_revision, str) or not re.fullmatch(r'(?:[a-f0-9]{40}|[a-f0-9]{64})', expected_revision) or data.get('revision') != expected_revision:
         raise ValueError('evidence revision does not match source head')
     if not isinstance(data.get('environment'), str) or not data['environment'].strip():
         raise ValueError('evidence environment required')
@@ -292,6 +343,7 @@ def main():
     parser.add_argument('--approval', type=Path)
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--expected-revision')
+    parser.add_argument('--by-criterion', action='store_true')
     args = parser.parse_args()
     data = read_json(args.input)
     if args.command == 'check-evidence':
@@ -300,7 +352,7 @@ def main():
         print(json.dumps(check_evidence(data, args.expected_revision), indent=2))
         return
     if args.command == 'render-evidence':
-        print(render_evidence(data), end='')
+        print(render_evidence(data, by_criterion=args.by_criterion), end='')
         return
     if args.command == 'render-summary':
         print(render_owned_summary(data), end='')

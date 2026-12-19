@@ -362,7 +362,12 @@ else:
             dry = subprocess.run(command+['--dry-run'], cwd='/tmp', env=env, text=True, capture_output=True)
             self.assertEqual(dry.returncode, 0, dry.stderr)
             self.assertEqual(json.loads(dry.stdout)[0]['status'], 'would-post')
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            approval = subprocess.run(command+['--dry-run', '--with-digest'], cwd='/tmp', env=env, text=True, capture_output=True)
+            self.assertEqual(approval.returncode, 0, approval.stderr)
+            preview = json.loads(approval.stdout)
+            self.assertEqual(preview['results'], json.loads(dry.stdout))
+            digest = preview['actionsSha256']
+            self.assertEqual(digest, hashlib.sha256(path.read_bytes()).hexdigest())
             for status in ('created', 'existing'):
                 result = subprocess.run(command+['--approved-sha256', digest], cwd='/tmp', env=env, text=True, capture_output=True)
                 self.assertEqual(result.returncode, 0, result.stderr)

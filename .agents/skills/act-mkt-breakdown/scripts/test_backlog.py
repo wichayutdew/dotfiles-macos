@@ -33,7 +33,7 @@ class BacklogTests(unittest.TestCase):
 
     def cli(self, command, *args, code=0):
         argv = [sys.executable, str(self.install / "backlog.py"), command, "--draft", str(self.draft_path)]
-        if command not in ("validate", "render", "lint"):
+        if command not in ("validate", "render", "lint", "propose"):
             argv += ["--journal", str(self.journal)]
         result = subprocess.run(argv + list(args), cwd="/", capture_output=True, text=True)
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
@@ -61,6 +61,74 @@ class BacklogTests(unittest.TestCase):
         self.assertIn("S1 blocks S2", result)
         self.assertEqual(result.count("## Things to do"), 2)
         self.assertIn('"project": "DEMO"', result)
+
+    def test_proposal_matches_reviewed_markdown_and_preserves_edits(self):
+        proposal = json.loads(self.cli("propose").stdout)
+        output = Path(proposal["output"])
+        self.assertEqual(output.read_text(), self.cli("render").stdout)
+        self.assertEqual(proposal["warnings"], json.loads(self.cli("lint").stdout)["warnings"])
+        self.assertEqual(proposal["draftDigest"], backlog.digest(self.draft))
+        self.assertEqual(proposal, json.loads(self.cli("propose").stdout))
+        output.write_text("User added a timezone criterion.")
+        self.assertIn("preserve its edits", self.cli("propose", code=2).stderr)
+        self.assertEqual(output.read_text(), "User added a timezone criterion.")
+        approval = self.root / "approval.json"
+        self.write(approval, {"decision": "approved-create", "draftDigest": proposal["draftDigest"], "evidence": "Original proposal"})
+        rejected = self.cli("prepare", "--approval", str(approval), "--proposal", str(output), code=2)
+        self.assertIn("reviewed Markdown differs", rejected.stderr)
+        self.assertFalse(self.journal.exists())
+        self.draft["stories"][0]["sections"]["Acceptance criteria"].append("Display the timezone in the deadline.")
+        self.write(self.draft_path, self.draft)
+        revised = json.loads(self.cli("propose").stdout)
+        self.assertNotEqual(revised["output"], proposal["output"])
+        self.assertIn("Display the timezone", Path(revised["output"]).read_text())
+        self.cli("prepare", "--approval", str(approval), "--proposal", revised["output"], code=2)
+        self.assertFalse(self.journal.exists())
+        self.write(approval, {"decision": "approved-create", "draftDigest": revised["draftDigest"], "evidence": "Revised proposal"})
+        self.cli("prepare", "--approval", str(approval), "--proposal", revised["output"])
+        self.assertFalse(self.remote.exists())
+
+    def test_invalid_proposal_never_writes_output(self):
+        output = self.root / "proposal.md"
+        story = self.concise_story()
+        story["sections"]["Scope / goal"] = story["sections"]["Acceptance criteria"][:1]
+        self.write(self.draft_path, self.draft)
+        result = self.cli("propose", "--output", str(output), code=2)
+        self.assertEqual(json.loads(result.stdout), json.loads(self.cli("lint", code=2).stdout))
+        self.assertFalse(output.exists())
+        output.write_text("Human-edited proposal")
+        del self.draft["sourceReport"]
+        self.write(self.draft_path, self.draft)
+        self.cli("propose", "--output", str(output), code=2)
+        self.assertEqual(output.read_text(), "Human-edited proposal")
+
+    def test_jira_story_description_matches_approved_render_and_tracker_payload(self):
+        self.draft["schemaVersion"] = 2
+        self.draft["destination"]["tracker"] = "jira"
+        self.draft["hierarchy"]["acceptanceCriteriaField"] = None
+        for story in self.draft["stories"]:
+            service, change = story["title"].split("]", 1)
+            story["title"] = f"{service}] {change}"
+            old_sections = story["sections"]
+            story["sections"] = {
+                "Repositories": [f"https://git.example.org/activities/{service[1:]}.git"],
+                "Problem(s) / Goal(s)": old_sections["Scope / goal"],
+                "Benefit(s)": ["Travelers can see when cancellation is available."],
+                "Acceptance criteria(s)": old_sections["Acceptance criteria"],
+            }
+        self.write(self.draft_path, self.draft)
+        description = (
+            "https://git.example.org/activities/activity-search.git\n\n"
+            "# Problem(s) / Goal(s)\n\nReturn the existing cancellation deadline with each offer.\n\n"
+            "# Benefit(s)\n\nTravelers can see when cancellation is available.\n\n"
+            "# Acceptance criteria(s)\n\n" + backlog.bullets(self.draft["stories"][0]["sections"]["Acceptance criteria(s)"])
+        )
+        self.assertIn(description, self.cli("render").stdout)
+        self.prepare()
+        self.run_adapter()
+        objects = [value["observed"] for value in json.loads(self.remote.read_text())["objects"].values()]
+        story = next(value for value in objects if value.get("title", "").startswith("[activity-search] "))
+        self.assertEqual(story["fields"], {"description": description})
 
     def test_schema_titles_sections_ids_paths_and_cycles(self):
         cases = []

@@ -13,6 +13,7 @@ import tempfile
 
 
 SECTIONS = ("Repositories", "Scope / goal", "Things to do", "Acceptance criteria")
+JIRA_SECTIONS = ("Repositories", "Problem(s) / Goal(s)", "Benefit(s)", "Acceptance criteria(s)")
 TOKEN = re.compile(r"\{\{(E|S[1-9][0-9]*)\.(id|url)\}\}")
 
 
@@ -72,7 +73,7 @@ def topological(ids, edges):
 
 def validate(draft):
     fields(draft, ("schemaVersion", "sourceReport", "destination", "hierarchy", "identity", "relationship", "epic", "stories", "dependencies"), ("questions",), "draft")
-    require(draft["schemaVersion"] == 1, "unsupported schemaVersion")
+    require(draft["schemaVersion"] in (1, 2), "unsupported schemaVersion")
     fields(draft["sourceReport"], ("reference", "version"), (), "sourceReport")
     for key, value in draft["sourceReport"].items():
         text(value, f"sourceReport.{key}")
@@ -81,11 +82,15 @@ def validate(draft):
     require(any(destination.get(key) for key in ("workspace", "team", "project")), "destination requires workspace, team or project")
     for key, value in destination.items():
         text(value, f"destination.{key}")
+    jira_format = draft["schemaVersion"] == 2
+    require(not jira_format or destination["tracker"].casefold() == "jira", "schemaVersion 2 requires Jira")
+    section_names = JIRA_SECTIONS if jira_format else SECTIONS
     hierarchy = draft["hierarchy"]
     fields(hierarchy, ("epicType", "storyType", "parentField", "descriptionField", "acceptanceCriteriaField"), (), "hierarchy")
     for key, value in hierarchy.items():
         if key != "acceptanceCriteriaField" or value is not None:
             text(value, f"hierarchy.{key}")
+    require(not jira_format or hierarchy["acceptanceCriteriaField"] is None, "Jira criteria belong in the description")
     require(hierarchy["acceptanceCriteriaField"] != hierarchy["descriptionField"], "acceptance criteria and description fields must differ")
     fields(draft["identity"], ("field",), (), "identity")
     text(draft["identity"]["field"], "identity.field")
@@ -114,11 +119,18 @@ def validate(draft):
         require(story["id"] not in ids, f"duplicate story ID: {story['id']}")
         ids.append(story["id"])
         text(story["title"], "story.title")
-        match = re.fullmatch(r"\[([^\]\n]+)\](\S[^\n]*)", story["title"])
+        title_pattern = r"\[([^\]\n]+)\] (\S[^\n]*)" if jira_format else r"\[([^\]\n]+)\](\S[^\n]*)"
+        match = re.fullmatch(title_pattern, story["title"])
         require(bool(match) and 1 <= len(match[2].split()) <= 10, f"{story['id']}: title needs [repository/service] plus at most ten outcome words")
-        fields(story["sections"], SECTIONS, (), f"{story['id']}.sections")
-        for section in SECTIONS:
+        fields(story["sections"], section_names, (), f"{story['id']}.sections")
+        for section in section_names:
             strings(story["sections"][section], f"{story['id']}.{section}")
+        if jira_format:
+            for url in story["sections"]["Repositories"]:
+                require(
+                    re.fullmatch(r"(?:(?:https?|ssh)://[^/\s]+/[^\s]+|git@[^:\s]+:[^\s]+)", url),
+                    f"{story['id']}: repositories must be Git URLs",
+                )
     for item in [epic, *draft["stories"]]:
         require(isinstance(item.get("metadata", {}), dict), "item.metadata must be an object")
     require(isinstance(epic["paths"], list) and epic["paths"], "epic.paths: nonempty array required")
@@ -176,6 +188,15 @@ def lint(draft):
         sections = story["sections"]
         detail = (story.get("metadata") or {}).get("presentation") == "detail"
         label = story["id"]
+        if draft["schemaVersion"] == 2:
+            for heading in JIRA_SECTIONS[1:3]:
+                entries = sections[heading]
+                if not detail and (len(entries) != 1 or len(" ".join(entries).split()) > 40):
+                    warnings.append(f"{label}: keep {heading} concise")
+                for criterion in sections[JIRA_SECTIONS[-1]]:
+                    if len(normalized(criterion)) >= 12 and any(normalized(criterion) in normalized(entry) for entry in entries):
+                        errors.append(f"{label}: acceptance criterion is repeated in {heading}")
+            continue
         goals = sections["Scope / goal"]
         changes = sections["Things to do"]
         criteria = sections["Acceptance criteria"]
@@ -226,21 +247,41 @@ def epic_body(draft):
 
 
 def story_body(story, sections=SECTIONS):
+    if sections == JIRA_SECTIONS:
+        repositories, problem, benefit, criteria = (story["sections"][name] for name in sections)
+        return "\n\n".join((
+            "\n\n".join(repositories),
+            f"# {sections[1]}\n\n" + "\n\n".join(problem),
+            f"# {sections[2]}\n\n" + "\n\n".join(benefit),
+            f"# {sections[3]}\n\n" + bullets(criteria),
+        ))
     return "\n\n".join(f"## {section}\n\n{bullets(story['sections'][section])}" for section in sections)
 
 
-def render(draft):
-    info = validate(draft)
-    lines = ["# Backlog creation proposal", f"Draft digest: `{info['draftDigest']}`", f"Source: {draft['sourceReport']['reference']} ({draft['sourceReport']['version']})", "## Destination and field mapping", "```json\n" + json.dumps({key: draft[key] for key in ("destination", "hierarchy", "identity", "relationship")}, ensure_ascii=False, indent=2) + "\n```", f"## E: {draft['epic']['title']}", epic_body(draft)]
+def render(draft, draft_digest=None):
+    if draft_digest is None:
+        draft_digest = validate(draft)["draftDigest"]
+    lines = ["# Backlog creation proposal", f"Draft digest: `{draft_digest}`", f"Source: {draft['sourceReport']['reference']} ({draft['sourceReport']['version']})", "## Destination and field mapping", "```json\n" + json.dumps({key: draft[key] for key in ("destination", "hierarchy", "identity", "relationship")}, ensure_ascii=False, indent=2) + "\n```", f"## E: {draft['epic']['title']}", epic_body(draft)]
     for item in [draft["epic"], *draft["stories"]]:
         if "id" in item:
-            lines.extend((f"## {item['id']}: {item['title']}", story_body(item)))
+            lines.extend((f"## {item['id']}: {item['title']}", story_body(item, JIRA_SECTIONS if draft["schemaVersion"] == 2 else SECTIONS)))
         if item.get("metadata"):
             lines.append("Metadata:\n```json\n" + json.dumps(item["metadata"], ensure_ascii=False, indent=2) + "\n```")
     lines.append("## Proposed blocker links")
     lines.append(bullets([f"{edge['prerequisite']} blocks {edge['dependent']}: {edge['condition']}" for edge in draft["dependencies"]]) or "None.")
     lines.extend(("## Questions and creation approval", bullets(draft.get("questions", [])) or "No unresolved questions.", "Approving this proposal authorizes creating exactly the displayed epic, stories, selected metadata, provenance markers and relationships in " + encoded(draft["destination"]) + ". No work items have been created by rendering this proposal."))
     return "\n\n".join(lines) + "\n"
+
+
+def save_proposal(output, contents):
+    with tempfile.NamedTemporaryFile(dir=output.parent) as staged:
+        staged.write(contents)
+        staged.flush()
+        try:
+            os.link(staged.name, output)
+        except FileExistsError:
+            require(output.is_file() and output.read_bytes() == contents,
+                    f"{output} differs from this proposal; preserve its edits and choose a fresh output")
 
 
 def actions(draft):
@@ -275,9 +316,15 @@ def request_for(draft, journal, action):
         if label != "E":
             require(journal["actions"]["item:E"]["state"] == "confirmed", "parent is not confirmed")
             parent = {"field": hierarchy["parentField"], "id": journal["actions"]["item:E"]["remote"]["id"]}
-        body = epic_body(draft) if label == "E" else story_body(item, SECTIONS if hierarchy["acceptanceCriteriaField"] is None else SECTIONS[:3])
+        dedicated_criteria = draft["schemaVersion"] == 1 and hierarchy["acceptanceCriteriaField"] is not None
+        if label == "E":
+            body = epic_body(draft)
+        elif draft["schemaVersion"] == 2:
+            body = story_body(item, JIRA_SECTIONS)
+        else:
+            body = story_body(item, SECTIONS[:3] if dedicated_criteria else SECTIONS)
         mapped = {hierarchy["descriptionField"]: body}
-        if label != "E" and hierarchy["acceptanceCriteriaField"] is not None:
+        if label != "E" and dedicated_criteria:
             mapped[hierarchy["acceptanceCriteriaField"]] = bullets(item["sections"]["Acceptance criteria"])
         expected.update({"objectType": hierarchy["epicType"] if label == "E" else hierarchy["storyType"], "title": item["title"], "fields": mapped, "metadata": item.get("metadata", {}), "parent": parent, "identity": {"field": draft["identity"]["field"], "value": operation_key}})
         expected = resolve(expected, journal)
@@ -429,15 +476,16 @@ def execute(args, draft, journal):
 def parser():
     root = argparse.ArgumentParser(description="Validate/render approved backlogs and journal reconciled tracker creation. Python 3, standard library, POSIX.")
     sub = root.add_subparsers(dest="command", required=True)
-    for command in ("validate", "lint", "render", "prepare", "next", "begin", "receipt", "run", "status"):
+    for command in ("validate", "lint", "render", "propose", "prepare", "next", "begin", "receipt", "run", "status"):
         item = sub.add_parser(command)
         item.add_argument("--draft", required=True)
-        if command not in ("validate", "lint", "render"):
+        if command not in ("validate", "lint", "render", "propose"):
             item.add_argument("--journal", required=True)
-        if command == "render":
+        if command in ("render", "propose"):
             item.add_argument("--output")
         if command == "prepare":
             item.add_argument("--approval", required=True, help="JSON with decision approved-create, draftDigest and evidence")
+            item.add_argument("--proposal", help="Verify the reviewed Markdown still matches this approved draft")
         if command in ("begin", "receipt"):
             item.add_argument("--action", required=True)
             item.add_argument("--request-digest", required=True)
@@ -453,15 +501,22 @@ def parser():
 def main():
     args = parser().parse_args()
     draft = read(args.draft)
+    if args.command in ("lint", "propose"):
+        result = lint(draft)
+        if args.command == "lint" or result["errors"]:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 2 if result["errors"] else 0
+        draft_digest = digest(draft)
+        source = Path(args.draft)
+        output = Path(args.output) if args.output else source.with_name(f"{source.stem}-{draft_digest[:12]}.md")
+        save_proposal(output, render(draft, draft_digest).encode("utf-8"))
+        print(json.dumps({"output": str(output.resolve()), "draftDigest": draft_digest, "warnings": result["warnings"]}, ensure_ascii=False))
+        return 0
     info = validate(draft)
     if args.command == "validate":
         result = info
-    elif args.command == "lint":
-        result = lint(draft)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return 2 if result["errors"] else 0
     elif args.command == "render":
-        rendered = render(draft)
+        rendered = render(draft, info["draftDigest"])
         if args.output:
             Path(args.output).write_text(rendered)
             result = {**info, "output": str(Path(args.output).resolve())}
@@ -477,6 +532,9 @@ def main():
                 require(not draft.get("questions"), "unresolved questions prevent creation")
                 require(approval["decision"] == "approved-create" and approval["draftDigest"] == info["draftDigest"], "explicit creation approval must match the exact draft digest")
                 text(approval["evidence"], "approval.evidence")
+                if args.proposal:
+                    require(Path(args.proposal).read_bytes() == render(draft, info["draftDigest"]).encode("utf-8"),
+                            "reviewed Markdown differs from the approved draft; reconcile edits before creation")
                 journal = {"schemaVersion": 1, "draftDigest": info["draftDigest"], "destination": draft["destination"], "approval": approval, "actions": {action["id"]: {"state": "pending"} for action in actions(draft)}, "events": []}
                 atomic_write(args.journal, journal)
                 result = summary(journal)

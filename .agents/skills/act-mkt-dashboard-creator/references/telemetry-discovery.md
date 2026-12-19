@@ -1,6 +1,8 @@
 # Telemetry discovery
 
-Complete this matrix before proposing dashboard panels or alert coverage. Keep the probes read-only and bounded. Record one row per family:
+Use the full matrix when discovering telemetry across operational metrics, logs, client events and business outcomes. For a known-source edit, use the accepted query and probe only the source or boundary affected. A new question confined to one source can record its query, result, freshness and scope directly. The helper below expects all five families and applies only to the full matrix.
+
+Keep discovery probes read-only and bounded. For the full matrix, record one row per family:
 
 | Family | What to look for |
 | --- | --- |

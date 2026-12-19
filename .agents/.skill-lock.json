@@ -30,14 +30,14 @@
       "updatedAt": "2026-12-01T15:19:59.845Z"
     },
     "act-mkt-breakdown": {
-      "commit": "815a9027a7179901796bc6814eb8feac0d346774",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-11-17T02:50:14.034Z",
-      "skillFolderHash": "64c0c2177c390add6b0ce7b01ed0c2acf87b8d7f78e1f783dbae120980b75aa8",
+      "skillFolderHash": "b8a3c475605e4a1f16882f37ceb7436407dddac369d5e3f56b194e82604134b9",
       "skillPath": "skills/act-mkt-breakdown/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-11T11:24:06.736Z"
+      "updatedAt": "2026-12-19T05:17:07.569Z"
     },
     "act-mkt-codebase-search": {
       "commit": "145b5603ab87128ae602087cde972a6fc0faddef",
@@ -60,24 +60,24 @@
       "updatedAt": "2026-12-01T15:19:59.865Z"
     },
     "act-mkt-dashboard-creator": {
-      "commit": "c41b16d7a31287e09d3b7196db111eeefac6b7b9",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-12-11T07:10:19.652Z",
-      "skillFolderHash": "9a89a2498264acf01ac7c9f33a558b31b2221c0d97668eb474112f71b51900cd",
+      "skillFolderHash": "6258e616d0f5f5c21e28e171e7d570b02a5eeabbd88a998e5dd524c204b27606",
       "skillPath": "skills/act-mkt-dashboard-creator/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-18T03:05:38.656Z"
+      "updatedAt": "2026-12-19T05:17:07.588Z"
     },
     "act-mkt-investigate": {
-      "commit": "145b5603ab87128ae602087cde972a6fc0faddef",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-11-17T02:50:14.055Z",
-      "skillFolderHash": "82f0e29da48d5a99d3b9b3b5a10984d7c27c97934a62f34e668de4e12e66ef42",
+      "skillFolderHash": "600e73357f9b23315889a18e446e1a84b8c68bbae2501304d1b2ffd3c0c761ff",
       "skillPath": "skills/act-mkt-investigate/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-01T15:19:59.872Z"
+      "updatedAt": "2026-12-19T05:17:07.610Z"
     },
     "act-mkt-ios-sanity-check": {
       "commit": "145b5603ab87128ae602087cde972a6fc0faddef",
@@ -90,34 +90,34 @@
       "updatedAt": "2026-12-01T15:19:59.878Z"
     },
     "act-mkt-iterative-improvement": {
-      "commit": "173989545a46a411a3678c5cf28b3d7a6fed8b29",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-12-01T15:19:59.885Z",
-      "skillFolderHash": "e12473a8b8953081d189701a392e49c9b3dc2e123295e1a43a1cb4005907052f",
+      "skillFolderHash": "2291c7b07b34785c29dcbc7b45d822bdf067b9c738d89e473d62f64aea84811e",
       "skillPath": "skills/act-mkt-iterative-improvement/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-07T06:36:03.740Z"
+      "updatedAt": "2026-12-19T05:17:07.623Z"
     },
     "act-mkt-mr-comment": {
-      "commit": "815a9027a7179901796bc6814eb8feac0d346774",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-11-17T02:50:14.069Z",
-      "skillFolderHash": "3b8a480940785ec8dcb214f18df440b1791f3ff41294cd25a0f2bb1486cd8786",
+      "skillFolderHash": "2590b043182b24881a5af2a8868df2c20b93aab0c6ad239f55722ce16f47098c",
       "skillPath": "skills/act-mkt-mr-comment/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-11T11:24:07.287Z"
+      "updatedAt": "2026-12-19T05:17:07.649Z"
     },
     "act-mkt-mr-review": {
-      "commit": "815a9027a7179901796bc6814eb8feac0d346774",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-11-17T02:50:14.077Z",
-      "skillFolderHash": "8a70ab39f88b28b061598f1e6ac96351990a256c4b92137d169188b8a35d6cac",
+      "skillFolderHash": "4722d9cea4a212f67549f13c5e7421aa88f24222852e8d0d26039f0b0d2d88bc",
       "skillPath": "skills/act-mkt-mr-review/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-11T11:24:07.575Z"
+      "updatedAt": "2026-12-19T05:17:07.669Z"
     },
     "act-mkt-mse-sanity-check": {
       "commit": "145b5603ab87128ae602087cde972a6fc0faddef",
@@ -200,14 +200,14 @@
       "updatedAt": "2026-12-01T15:20:00.009Z"
     },
     "act-mkt-work": {
-      "commit": "815a9027a7179901796bc6814eb8feac0d346774",
+      "commit": "ed5779e9794313f0ab351732d14ddb86f3e9a2d4",
       "installedAt": "2026-11-17T02:50:14.124Z",
-      "skillFolderHash": "45155ab6bf55d3465a2c89405ffb2a78c7a878433b190713bbd7167e985c3d36",
+      "skillFolderHash": "5f3af635790501dd8ea73a92e0429beda83f6d78f8a9b35ad22ffe5d5daf3ad4",
       "skillPath": "skills/act-mkt-work/SKILL.md",
       "source": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
       "sourceType": "git",
       "sourceUrl": "git@gitlab.agodadev.io:Activities/activities-marketing-tech/act-mkt.git",
-      "updatedAt": "2026-12-11T11:24:08.132Z"
+      "updatedAt": "2026-12-19T05:17:07.733Z"
     }
   },
   "version": 3

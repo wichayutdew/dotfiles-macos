@@ -4,7 +4,7 @@ Read-only intake from the invoking request and canonical review/task mapping. Re
 
 For babysitting, recover selected MR/story/epic scope, dependency order, endpoint and prior observations. Parent/sibling context does not expand a single-story scope. Observe required checks, conflicts and review state even without new comments.
 
-For each review, use [host CLI](../generic/host-cli.md):
+For each review needing a new observation, use the [host CLI](../generic/host-cli.md). Compute a delta when a previous snapshot exists. If monitor just captured the complete current snapshot and delta, consume that observation here. Fetch missing pages, external requirements or proof as needed.
 
 ```bash
 bash scripts/fetch-mr.sh <url> <review-artifacts>/fetch-<observation-id>
@@ -15,14 +15,8 @@ Keep the full native bundle/index, source/target fork identities and prior snaps
 
 Return factual sources in original order; planning owns verdicts. Retrieve missing pages/chunks rather than relying on previews. An unresolved flag alone does not justify another reply.
 
-`ready`: complete current evidence. `handoff`: transient retrieval; retain progress/cursors. `blocked`: identity, access or decision-critical evidence unavailable.
+`done`: finish a one-pass request, or continue monitoring, when complete evidence shows no outstanding work. Confirm the requested endpoint, discussions, checks and conflicts, linked proof requests, known local candidate changes, and pending or uncertain actions. For a previous assessment, [check its tree and proof](../generic/feedback-lifecycle.md#reuse-a-prior-observation) against the current source and target. An empty host delta alone cannot establish this. If any item needs judgment or its binding is uncertain, continue to checkout-source and plan.
 
-## Required response
+`ready`: complete current evidence for remaining work. `handoff`: transient retrieval; retain progress/cursors. `blocked`: identity, access or decision-critical evidence unavailable.
 
-# Completed
-
-canonical checkpoint and full evidence references, per-review identity/head/state, native discussion/reply IDs and retrieval metadata.
-
-# Remaining
-
-exact retrieval work, or None.
+Keep full evidence references, retrieval status, review identities, heads, states and native discussion/reply IDs in the checkpoint.

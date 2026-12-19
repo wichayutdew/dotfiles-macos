@@ -10,6 +10,8 @@ For an update to an accepted export, preserve panel IDs, order, variables, queri
 
 ## Make the first review count
 
+Use these steps for a new dashboard or material redesign. For a bounded edit to the accepted export, use its existing decisions and go straight to the affected checks in the [export guide](grafana-export.md#validate-the-result).
+
 1. Read the task, user decisions and reference together. Build one coverage table with **section and operator question**, **component and platform**, **signal and source**, **evidence or gap**, and **alert disposition**. Ask only for unresolved decisions that affect what is shown or how it is interpreted.
 2. Replay one representative on-call journey before export. For frontend activity, inspect the emitted page, element and action by platform. Distinguish exposure, click and candidate destination visit from confirmed completion. Use component-scoped Save events where available and label proxy taps. For client and server signals, verify actual request paths and exact caller/context pairs. Inspect single, multiple, All and unmapped selections where supported.
 3. Build each server section around success rate and mean, P95 and P99 request latency. Put the service and metric in the panel title. Use approved legend statistics over plotted interval averages as the fallback when request percentiles are unavailable. Describe that population in the panel. For tracked and untracked metrics, label the attribution boundary and keep the streams separate. A tracked template filter cannot scope an untracked series.

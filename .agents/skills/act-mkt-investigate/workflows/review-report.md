@@ -1,8 +1,5 @@
-# Review and refine
+# Refine an existing report
 
-Follow [report review](../generic/report-review.md); acceptance requires expressed satisfaction, with no timeout or iteration limit.
+Recover the current canonical revision and the user's feedback. Revise the affected content, reuse evidence whose source and scope still hold, and recheck changed claims and references. [Present](write-report.md) the changed findings and report link. New material questions reopen the affected research.
 
-- **Feedback:** reconcile the latest canonical report, preserve agreed decisions/user edits, research gaps, validate and present the revised findings plus complete report link. Checkpoint feedback and leave review pending.
-- **Material clarification:** resolve new scope choices before affected research/drafting; continue independent in-scope work. Do not add a plan-approval gate absent explicit instructions.
-- **Accepted:** record decision evidence and accepted revision. Finish with the report link, material limitations, absolute task root and context path.
-- **Later breakdown request:** hand over that revision, outcome, decisions, constraints, evidence, open questions and launch dependencies. Distinguish later edits; report acceptance does not authorize tracker creation.
+Follow the [report review protocol](../generic/report-review.md) for explicit acceptance or a requested review loop. For a later breakdown, hand over the current report revision, actual review status, decisions, constraints and unresolved questions.

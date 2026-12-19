@@ -11,7 +11,7 @@ Use `glab` for GitLab and `gh` for GitHub. Helpers require Python 3; shell helpe
 | `python3 scripts/host_cli.py <kind> <host> <endpoint> [--paginate] [--array-key <key>]` | Read JSON; paginate arrays or an object array. Reject malformed or repeated pages. |
 | `bash scripts/fetch-mr.sh <url> <out>` | Complete host evidence and fork identity; fails if the revision changes during retrieval. |
 | `python3 scripts/validate_actions.py <actions.json>` | Offline schema, identity, diff digest and changed-line validation; prints approval digest. |
-| `bash scripts/publish-review.sh <actions.json> --dry-run` | Reconcile exact approved-action candidates without writing. |
+| `bash scripts/publish-review.sh <actions.json> --dry-run` | Validate and reconcile candidates without writing. Add `--with-digest` for the approval record. |
 | `bash scripts/publish-review.sh <actions.json> --approved-sha256 <digest> [--journal <path>]` | Publish exact approved actions with locked persistent intent and native-ID readback. |
 | `bash scripts/repo-sync.sh …` | Pin a local inspection clone; see [local code access](local-code-access.md). |
 | `python3 scripts/cleanup-workspaces.py …` | Track and clean owned resources; see [cleanup](cleanup.md). |
