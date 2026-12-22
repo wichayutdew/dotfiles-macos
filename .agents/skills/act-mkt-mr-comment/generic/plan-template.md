@@ -2,6 +2,8 @@
 
 Lead with the response/fix summary. Use compact tables for comment verdicts, fix groups and validation; short bullets for reasoning. Add a small Mermaid diagram when dependencies or interactions need explanation. Preserve exact replies and machine-readable fields in this saved artifact. The conversation review leads with observable acceptance criteria, the useful flow and the exact decision; implementation commands and machine state stay here as supporting detail.
 
+Use one short bullet per action. For several threads, use a decision/evidence table. Link the diff and detailed logs once. For example, a single test failure can be reviewed as symptom, fix and evidence in three bullets.
+
 ## Goal/Acceptance Criteria
 <Observable outcomes for the feedback response and how each will be checked; preserve the reviewer’s intent and the user’s corrected interpretation.>
 

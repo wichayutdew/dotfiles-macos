@@ -22,10 +22,22 @@ From a retained skill installation, after changing the shell's working directory
 ```bash
 python3 scripts/cleanup-workspaces.py list
 python3 scripts/cleanup-workspaces.py clean --all
+```
+
+### Retain session lessons before deletion
+
+1. Use the preview to identify the exact deletion set. While the files are available, review the full conversation available to you, including earlier turns, and the task evidence for those resources. Keep reusable decisions, verified results, failed approaches and open gaps. Separate facts from unverified claims. Exclude credentials, personal data, raw transcripts and irrelevant task history. Skip retention when there is no durable lesson.
+2. Group findings by verified project. Use the user's designated local notes directory, or `session-knowledge/` under the recorded launch directory. Resolve the path and verify it lies outside every previewed resource and task root, including for global cleanup. Store a concise Markdown note and retention status there. Reuse an equivalent note when available. Key the receipt by project and a SHA-256 digest of the sanitized note body, excluding timestamps and receipt metadata.
+3. If `hindsight_ingest_document` is available and its current project bank matches the note, use it for the sanitized findings. Record the attempt before writing and mark it confirmed only after a successful result or matching readback. Skip an equivalent confirmed write. Reconcile a timed-out or otherwise uncertain write before retrying. If the writer is unavailable, the project cannot be verified, or the write fails, keep the local note and mark the result as local-only or unconfirmed. Treat automatic transcript capture separately.
+4. Continue the authorized cleanup. Report what was removed and whether lessons were saved to Hindsight, retained locally with the note path, or skipped.
+
+If Hindsight is unavailable or a local note cannot be written, report the retention limitation and continue cleanup. Memory retention does not change ledger ownership or deletion scope.
+
+```bash
 python3 scripts/cleanup-workspaces.py clean --all --apply
 ```
 
-The second command previews and validates; the third deletes. Use `--apply` only after the user's cleanup instruction. Ownership markers and Git identity must still match. The helper validates the whole set first, removes linked worktrees with Git before deleting their owned clones, and retains existing primary checkouts, branches, remote branches, and PRs/MRs. It refuses replaced/symlinked paths or a clone with an untracked linked/nested checkout. Report any such blocker and exact retained paths instead of claiming everything was removed. Re-running cleanup is safe after success or partial completion; missing paths are reconciled. Older untracked resources require creation evidence from the checkpoint before registration, never a broad directory deletion.
+Use `--apply` only after the user's cleanup instruction. Ownership markers and Git identity must still match. The helper validates the whole set first, removes linked worktrees with Git before deleting their owned clones, and retains existing primary checkouts, branches, remote branches, and PRs/MRs. It refuses replaced/symlinked paths or a clone with an untracked linked/nested checkout. Report any such blocker and exact retained paths instead of claiming everything was removed. Re-running cleanup is safe after success or partial completion; missing paths are reconciled. Older untracked resources require creation evidence from the checkpoint before registration, never a broad directory deletion.
 
 ## Remove task roots
 

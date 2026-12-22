@@ -24,6 +24,8 @@ Run feasible relevant unit tests in the clone; record exact command/result or wh
 
 ## Required response
 
+Lead with the advisory verdict. Use a compact pillar table when it helps compare coverage, then separate required changes, evidence requests and nits into short lists. Link full traces. Use a diagram when it explains a changed path. For example, a blocking finding names the failed action, impact and fix, then links the exact line and evidence.
+
 # Completed
 
 MR/base/head, five-pillar report, advisory verdict, checks with no issue, unverified checks, unit-test result/reason, distinct findings/nits/evidence requests, proof references and limitations.

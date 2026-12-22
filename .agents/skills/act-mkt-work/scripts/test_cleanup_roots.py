@@ -53,6 +53,32 @@ class CleanupRoots(unittest.TestCase):
         self.run_helper('clean', '--all', '--apply')
         self.assertFalse(two.exists())
 
+    def test_retained_session_note_survives_scoped_and_global_cleanup(self):
+        one = self.make_root('one')
+        two = self.make_root('two')
+        notes = self.base / 'session-knowledge'
+        notes.mkdir()
+        note = notes / 'project-lessons.md'
+        summary = 'Verified: the destination event preserves the source platform.'
+        note.write_text(summary)
+        receipt = notes / 'project-lessons.receipt.json'
+        receipt.write_text(json.dumps({'status': 'local-only', 'note': note.name}))
+
+        self.run_helper('--ledger', one / '.artifacts/cleanup-ledger.json',
+                        'clean', '--all', '--apply')
+        self.assertFalse(one.exists())
+        self.assertTrue(two.exists())
+        self.assertEqual(note.read_text(), summary)
+        self.assertEqual(json.loads(receipt.read_text())['status'], 'local-only')
+
+        preview = self.run_helper('clean', '--all')
+        self.assertIn(str(two), preview['wouldDeleteRoots'])
+        self.assertNotIn(str(notes), preview['wouldDeleteRoots'])
+        self.run_helper('clean', '--all', '--apply')
+        self.assertFalse(two.exists())
+        self.assertEqual(note.read_text(), summary)
+        self.assertEqual(json.loads(receipt.read_text())['note'], note.name)
+
     def test_registered_git_resource_and_all_artifacts_are_deleted(self):
         root = self.make_root('one')
         checkout = root/'repository'

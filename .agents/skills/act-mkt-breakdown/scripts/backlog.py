@@ -90,7 +90,6 @@ def validate(draft):
     for key, value in hierarchy.items():
         if key != "acceptanceCriteriaField" or value is not None:
             text(value, f"hierarchy.{key}")
-    require(not jira_format or hierarchy["acceptanceCriteriaField"] is None, "Jira criteria belong in the description")
     require(hierarchy["acceptanceCriteriaField"] != hierarchy["descriptionField"], "acceptance criteria and description fields must differ")
     fields(draft["identity"], ("field",), (), "identity")
     text(draft["identity"]["field"], "identity.field")
@@ -247,15 +246,23 @@ def epic_body(draft):
 
 
 def story_body(story, sections=SECTIONS):
-    if sections == JIRA_SECTIONS:
-        repositories, problem, benefit, criteria = (story["sections"][name] for name in sections)
-        return "\n\n".join((
-            "\n\n".join(repositories),
-            f"# {sections[1]}\n\n" + "\n\n".join(problem),
-            f"# {sections[2]}\n\n" + "\n\n".join(benefit),
-            f"# {sections[3]}\n\n" + bullets(criteria),
-        ))
     return "\n\n".join(f"## {section}\n\n{bullets(story['sections'][section])}" for section in sections)
+
+
+def jira_story_fields(story, hierarchy):
+    repositories, problem, benefit, criteria = (story["sections"][name] for name in JIRA_SECTIONS)
+    body = [
+        "\n\n".join(repositories),
+        f"# {JIRA_SECTIONS[1]}\n\n" + "\n\n".join(problem),
+        f"# {JIRA_SECTIONS[2]}\n\n" + "\n\n".join(benefit),
+    ]
+    criteria_field = hierarchy["acceptanceCriteriaField"]
+    if criteria_field is None:
+        body.append(f"# {JIRA_SECTIONS[3]}\n\n" + bullets(criteria))
+    mapped = {hierarchy["descriptionField"]: "\n\n".join(body)}
+    if criteria_field is not None:
+        mapped[criteria_field] = bullets(criteria)
+    return mapped
 
 
 def render(draft, draft_digest=None):
@@ -264,7 +271,16 @@ def render(draft, draft_digest=None):
     lines = ["# Backlog creation proposal", f"Draft digest: `{draft_digest}`", f"Source: {draft['sourceReport']['reference']} ({draft['sourceReport']['version']})", "## Destination and field mapping", "```json\n" + json.dumps({key: draft[key] for key in ("destination", "hierarchy", "identity", "relationship")}, ensure_ascii=False, indent=2) + "\n```", f"## E: {draft['epic']['title']}", epic_body(draft)]
     for item in [draft["epic"], *draft["stories"]]:
         if "id" in item:
-            lines.extend((f"## {item['id']}: {item['title']}", story_body(item, JIRA_SECTIONS if draft["schemaVersion"] == 2 else SECTIONS)))
+            lines.append(f"## {item['id']}: {item['title']}")
+            if draft["schemaVersion"] == 2:
+                hierarchy = draft["hierarchy"]
+                mapped = jira_story_fields(item, hierarchy)
+                lines.append(mapped[hierarchy["descriptionField"]])
+                criteria_field = hierarchy["acceptanceCriteriaField"]
+                if criteria_field is not None:
+                    lines.extend((f"### Acceptance criteria → `{criteria_field}`", mapped[criteria_field]))
+            else:
+                lines.append(story_body(item))
         if item.get("metadata"):
             lines.append("Metadata:\n```json\n" + json.dumps(item["metadata"], ensure_ascii=False, indent=2) + "\n```")
     lines.append("## Proposed blocker links")
@@ -316,16 +332,16 @@ def request_for(draft, journal, action):
         if label != "E":
             require(journal["actions"]["item:E"]["state"] == "confirmed", "parent is not confirmed")
             parent = {"field": hierarchy["parentField"], "id": journal["actions"]["item:E"]["remote"]["id"]}
-        dedicated_criteria = draft["schemaVersion"] == 1 and hierarchy["acceptanceCriteriaField"] is not None
         if label == "E":
-            body = epic_body(draft)
+            mapped = {hierarchy["descriptionField"]: epic_body(draft)}
         elif draft["schemaVersion"] == 2:
-            body = story_body(item, JIRA_SECTIONS)
+            mapped = jira_story_fields(item, hierarchy)
         else:
-            body = story_body(item, SECTIONS[:3] if dedicated_criteria else SECTIONS)
-        mapped = {hierarchy["descriptionField"]: body}
-        if label != "E" and dedicated_criteria:
-            mapped[hierarchy["acceptanceCriteriaField"]] = bullets(item["sections"]["Acceptance criteria"])
+            criteria_field = hierarchy["acceptanceCriteriaField"]
+            description_sections = SECTIONS[:3] if criteria_field is not None else SECTIONS
+            mapped = {hierarchy["descriptionField"]: story_body(item, description_sections)}
+            if criteria_field is not None:
+                mapped[criteria_field] = bullets(item["sections"]["Acceptance criteria"])
         expected.update({"objectType": hierarchy["epicType"] if label == "E" else hierarchy["storyType"], "title": item["title"], "fields": mapped, "metadata": item.get("metadata", {}), "parent": parent, "identity": {"field": draft["identity"]["field"], "value": operation_key}})
         expected = resolve(expected, journal)
     else:

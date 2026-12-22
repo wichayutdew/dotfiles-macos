@@ -11,4 +11,6 @@ For a self-contained chat question, check available read-only evidence, cite the
 2. [Research](workflows/research.md) and [validate](workflows/validate.md) the consequential claims. Trace product behavior using [local code](generic/local-code-access.md) and [host metadata](generic/host-cli.md) as needed. Keep product code read-only.
 3. [Deliver](workflows/write-report.md) the validated revision with its evidence and limitations. On feedback, [refine](workflows/review-report.md) that revision. Capture explicit acceptance when given. Hosted writes and subsequent delivery have separate authority.
 
+For an explicit cleanup request, follow [workspace cleanup](generic/cleanup.md), including the session retention step before deletion.
+
 Read stages on demand. [Checkpoint](generic/task-context.md) durable progress at artifact changes, decisions, hosted actions and handoffs.

@@ -28,6 +28,8 @@ Follow the target repository template, including heading order, prompts and proo
 
 Omit Experiment Id without an experiment. Support each criterion with reviewer-accessible backend request/response or debugger evidence, UI screenshots or Playwright captures. Verify access and disclose missing checks. Reconcile stale agent-owned sections against the latest description and preserve unrelated edits and applicable proof.
 
+Use short change and verification bullets, with a proof table when it helps compare criteria. Link supporting logs and screenshots once. Preserve the target template and required evidence. Example: “Report redirects separately from completed arrivals” with a link to the observed result.
+
 ## Compare hosted metadata
 
 Assess the final diff, criteria and template. Save `reviewUrl`, source `revision`, hosted `title` (including any draft prefix), `description`, `jiraTicket` (or null), boolean `repositoryTemplate`, and `assessment: {"title":true,"description":true}`. Use description excerpts for `scope.{behavior,acceptance[],proof}`. Include applicable `scope.superseded[]`, `scope.evidenceLinks[]` and `preserved[]` snippets.

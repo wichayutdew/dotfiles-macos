@@ -6,6 +6,8 @@ Use this contract for new monitoring and material design changes. For a revision
 
 Record dashboard purpose/audience, features and exclusions, healthy/unhealthy examples, the complete requested section list, order, scope and operator capabilities, owner and evidence. Give each requirement an ID. Distinguish current facts, proposed choices and unverified assumptions with source links and verification dates.
 
+When a reference has several plausible panels or the user could be asking for either a bounded edit or a new dashboard, identify the candidates and ask which scope they want. Apply the same rule to unresolved population, alarm placement, trigger and deliverable choices. Keep unaffected discovery moving. Capture the user's decision and the applicable accepted scope before building affected panels.
+
 | Requirement | Feature/component and stage | Healthy/unhealthy outcome | Planned panel IDs | Evidence/readiness | Acceptance check |
 | --- | --- | --- | --- | --- | --- |
 
@@ -81,6 +83,10 @@ For each applicable alert, specify:
 - Dashboard/panel association, annotations, runbook and links; intended paused/disabled or active-on-import state and whether supported by the target alert engine.
 
 Use available historical data appropriate to cadence, seasonality and rollout; up to 90 days can help when relevant and retained, but it is not a universal prerequisite. Record the actual range, volume, incidents and retention limits. Replay thresholds against healthy and known failing periods. Preserve user-specified commitments; suggest changes with evidence rather than silently replacing them with observed performance. Separate an aspirational objective from current attainment.
+
+Write each alarm in operator terms before export. Name the owning panel, engine, inline or companion placement, counted unit and trigger, scope, intended activation state, priority and route, impact and on-call action. Record the approved alert profile ID and exact name when the engine uses profiles. Specify the saved matcher, comparator, threshold, count or duration, lookback, missing-data handling and escalation settings as applicable. State what resets a streak and how missing, pending and duplicate observations affect it. For example, four failed verifications per partner and three failed scheduled cleanup runs count different logical units. A bucket or retry count changes the trigger and requires agreement. A diagnostic dashboard can explicitly have no alarms.
+
+Select the alert profile per alarm. Identify the monitored operation and the team that can act on its failure, then verify the equivalent component's profile ID, name and stored identifier in the target Grafana instance. MSE Spark job alarms use `activity-mse-job`. Activity Search, Soybean Activities and Activity Marketing alarms use their respective `activity-search`, `soybean-activities` and `activity-marketing` profiles. A shared dashboard can contain several owners, and a client call and server handler can have different owners. If one panel mixes independently owned signals, agree separate rules or panels so each owner receives the intended alarm. If ownership or routing is unclear, ask before configuring it.
 
 Low samples or delayed daily cohorts limit detection. Make that visible before accepting a real-time SLA. A no-hit alert needs a confirmed expected active population or scheduled run and fresh collection. For offline work include due-but-never-started runs, distinguish retry attempts from logical runs, and check the final output/serving watermark. Success count alone cannot prove completeness.
 

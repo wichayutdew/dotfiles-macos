@@ -25,7 +25,7 @@ Use stable `S1`, `S2`, … labels. A Markdown draft needs each story’s outcome
 - <Observable condition that defines success.>
 ```
 
-Keep all three headings in the Jira description. Write concise pass/fail bullets covering the expected behavior and relevant failure cases. Keep essential prerequisites, dependencies and constraints. Tracker metadata stays outside the story body.
+Use the Acceptance criteria heading in the description when no dedicated field is mapped. When Jira has a verified dedicated field, show the criteria under that field in the proposal and publish them there once. Leave the goal and benefit in the description. Use short, observable pass/fail bullets and link technical context. A numbered flow or small diagram can replace a long explanation of dependent steps. Tracker metadata stays outside the story body.
 
 For other tracker-ready drafts and already approved version 1 drafts, retain the [version 1 format](../references/proposal-schema.md).
 

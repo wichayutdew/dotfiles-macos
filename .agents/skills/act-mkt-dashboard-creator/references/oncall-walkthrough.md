@@ -6,7 +6,7 @@ The bundled acceptance CLI checks two record shapes. The client on-call shape co
 
 During design, capture one concrete incident and the ordered path a responder follows from the symptom to the failing boundary. Each stage names the visible control, the evidence it must show, how to read it and the next action. Per-component paths stay in that workflow. They do not become extra top-level inventory rows.
 
-Before handoff, check the generated JSON against the approved section order. For the ACTB-3031 profile the top-level rows are exactly:
+Before handoff, check the generated JSON against the approved section order. An example feature investigation uses these top-level rows:
 
 1. Overall health
 2. Reveal rate

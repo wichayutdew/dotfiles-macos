@@ -2,6 +2,8 @@
 
 Answer the established questions in the chosen template, revising the canonical report on feedback. Lead with the answer or customer/product benefit; explain flows, decisions and consequences at the requested depth.
 
+Use short bullets for confirmed facts, numbered steps for sequences, and a table for competing explanations or platform evidence. Prefer a supported flowchart for cross-service handoffs and a relevant dashboard view for observed trends. Give a short text fallback when a visual cannot render. Link detailed traces and keep open questions visible. For example, state where the request stopped, link the last observed hop, and list the next trace.
+
 - For software features, follow the [RFC](../generic/rfc.md), including consequential failures, eligibility, access/trust boundaries and latency-sensitive operations. Ground design, capacity, experiment/flag, monitoring and rollback decisions in evidence; name missing measurements and their effect.
 - For explanations, connect concepts/current behavior to the questions, reasoning, examples and limitations. Do not force unrelated engineering sections.
 - Follow evidence across relevant sources. For code, use `rg` and [local code access](../generic/local-code-access.md), tracing callers/contracts rather than isolated names. Verify source/feature identity and freshness; cite revision/file:line, document or executed query/result beside each claim and retain its coverage/access limits.

@@ -4,6 +4,8 @@
 
 <Use one or more Mermaid diagrams or tables to show the affected flow, responsibilities, or acceptance outcomes. A table works when Mermaid cannot render.>
 
+Use short numbered steps for execution order. Use a dashboard view for a decision about measured health, a table for comparisons or proof, and a diagram for handoffs or branches. Use only visuals the review surface supports and give a short list as a fallback. Link detailed execution evidence once. A simple edit usually needs only a short checklist or table.
+
 # Step(s)
 
 - <List the main steps the ticket owner can review for direction. Include relevant prerequisites and ordering. A step can cover a contract decision, setup, or validation as well as implementation.>

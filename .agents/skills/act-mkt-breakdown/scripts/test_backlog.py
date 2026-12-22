@@ -102,10 +102,10 @@ class BacklogTests(unittest.TestCase):
         self.cli("propose", "--output", str(output), code=2)
         self.assertEqual(output.read_text(), "Human-edited proposal")
 
-    def test_jira_story_description_matches_approved_render_and_tracker_payload(self):
+    def jira_draft(self, criteria_field=None):
         self.draft["schemaVersion"] = 2
         self.draft["destination"]["tracker"] = "jira"
-        self.draft["hierarchy"]["acceptanceCriteriaField"] = None
+        self.draft["hierarchy"]["acceptanceCriteriaField"] = criteria_field
         for story in self.draft["stories"]:
             service, change = story["title"].split("]", 1)
             story["title"] = f"{service}] {change}"
@@ -117,6 +117,9 @@ class BacklogTests(unittest.TestCase):
                 "Acceptance criteria(s)": old_sections["Acceptance criteria"],
             }
         self.write(self.draft_path, self.draft)
+
+    def test_jira_story_description_matches_approved_render_and_tracker_payload(self):
+        self.jira_draft()
         description = (
             "https://git.example.org/activities/activity-search.git\n\n"
             "# Problem(s) / Goal(s)\n\nReturn the existing cancellation deadline with each offer.\n\n"
@@ -129,6 +132,28 @@ class BacklogTests(unittest.TestCase):
         objects = [value["observed"] for value in json.loads(self.remote.read_text())["objects"].values()]
         story = next(value for value in objects if value.get("title", "").startswith("[activity-search] "))
         self.assertEqual(story["fields"], {"description": description})
+
+    def test_jira_criteria_appear_once_in_the_approved_dedicated_field(self):
+        field = "customfield_10096"
+        self.jira_draft(field)
+        criterion = "A rendered arrival preserves the cross-sell source platform."
+        self.draft["stories"][0]["sections"]["Acceptance criteria(s)"] = [criterion]
+        self.write(self.draft_path, self.draft)
+        proposal = json.loads(self.cli("propose").stdout)
+        reviewed = Path(proposal["output"]).read_text()
+        self.assertEqual(reviewed.count(criterion), 1)
+        self.assertIn(f"### Acceptance criteria → `{field}`\n\n- {criterion}", reviewed)
+        approval = self.root / "approval.json"
+        self.write(approval, {"decision": "approved-create", "draftDigest": proposal["draftDigest"], "evidence": "Fixture user approved the mapped Jira fields."})
+        self.cli("prepare", "--approval", str(approval), "--proposal", proposal["output"])
+        self.run_adapter()
+        objects = [value["observed"] for value in json.loads(self.remote.read_text())["objects"].values()]
+        story = next(value for value in objects if value.get("title", "").startswith("[activity-search] "))
+        self.assertIn(story["fields"]["description"], reviewed)
+        self.assertNotIn(criterion, story["fields"]["description"])
+        self.assertEqual(story["fields"][field], f"- {criterion}")
+        epic = next(value for value in objects if value.get("title") == self.draft["epic"]["title"])
+        self.assertNotIn(field, epic["fields"])
 
     def test_schema_titles_sections_ids_paths_and_cycles(self):
         cases = []

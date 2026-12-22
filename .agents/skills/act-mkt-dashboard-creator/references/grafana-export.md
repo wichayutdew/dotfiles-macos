@@ -65,6 +65,61 @@ For a new dashboard, check the accepted scope:
 
 Fix defects within the accepted design and rerun the affected checks. A material scope/measurement/alert change returns to design review. If a required query/schema cannot be established, keep the output labelled incomplete and resolve the blocker or an explicit scope revision; do not call an invalid skeleton ready for import.
 
+## Shared delivery check
+
+Use this check for servers, features, scheduled jobs, debugging and diagnostics. Keep the profile-specific walkthroughs where they apply. Compare the export with the agreed sections, panels, controls, alarm/no-alarm decisions and accepted deferrals.
+
+1. **Read back saved alarms.** Open the owning panel's Alarm tab for an inline alarm. Inspect the linked rule for separate provisioning. Compare the actual placement, engine, scope, series, trigger, activation, priority and route with the approved design. Verify the selected profile's ID and exact name against an existing configuration. Check matcher, comparator and threshold, count or duration, lookback, consecutive and missing-data behavior, and the saved escalation settings as applicable. Check that the impact, on-call action and links still describe the saved behavior. Verify raw evaluator series independently from browser-transformed legends. Carry over unchanged approved alarms when revising an existing dashboard. Record whether each rule was replayed in the evaluator separately from this configuration check.
+2. **Render every affected panel.** Use Grafana MCP for the exact saved revision or provisioning preview. When unavailable or insufficient, inspect that revision in an authorized Grafana browser preview and use Query Inspector when needed. Select a known populated window where applicable. Inspect visible fields, units, legends and transformations and exercise changed selectors. Fix errors and rerender. Screenshots from an earlier revision, Explore queries and datasource-only replays do not verify the panel. Use an expected-empty case as an additional check when appropriate.
+3. **Record the evidence.** Use a classic dashboard's panel ID or a v2 dashboard's element name. For revisions, compare to the accepted export. Shared selector, layout or time changes may affect otherwise unchanged panels. List any additional panels affected by companion rule, library, plugin or datasource changes. If no authorized render surface is available, record the reason per affected panel. Keep the dashboard's render status separate from query replay, alarm execution and notification delivery.
+
+Run from the skill directory. Omit `--base` for a new dashboard.
+
+```bash
+python3 scripts/dashboard_acceptance.py check-delivery --record delivery.json --final dashboard.json --base accepted.json
+```
+
+Example delivery record for one changed diagnostic panel with no alarms:
+
+```json
+{
+  "scope": {
+    "decision": "Extend the existing dashboard with the agreed diagnostic table",
+    "acceptance": "Link or reference to the user's accepted revision",
+    "openChoices": []
+  },
+  "exportDigest": "<SHA-256 from export_diff.py>",
+  "approvedAlarms": {},
+  "savedAlarms": {},
+  "renders": {
+    "41": {
+      "status": "verified",
+      "surface": "grafana-browser",
+      "exportDigest": "<same SHA-256>",
+      "timeRange": {"from": "2026-12-19T04:00:00Z", "to": "2026-12-19T05:00:00Z"},
+      "variables": {"env": "prod"},
+      "evidence": "<panel link or inspected MCP image reference with observed result>",
+      "panelError": false,
+      "variableError": false
+    }
+  }
+}
+```
+
+Use a stable alarm name as the key in both alarm objects. Each approved alarm supplies `panelId`, the owning `component`, `engine`, `placement` (`inline` or `companion`), `scope`, `trigger`, `state`, `route`, `profile` and `settings`. Use `{"id": 123, "name": "<exact profile name>"}` for a configured profile and `null` when no profile applies. Record the same fields from the saved rule, plus `source` (the panel or rule evidence), the final dashboard's `exportDigest`, and the `ruleDigest` for a companion rule.
+
+For each component that uses a profile, record verified choices in `profilesByComponent`, keyed by the stored component identifier. Each value is a list of entries with `id`, `name` and `source` (an existing alarm or profile configuration that establishes ownership). Verify each alarm's profile against its own component's entries. Classic native panels also compare the approved component with the alarm's saved `componentName`.
+
+Read both saved descriptions alongside the rule and the rendered series. Check that stated thresholds and units, count or duration, activation, scope, priority, route and panel links agree with what the operator sees. A changed legend, query, rule or panel reference invalidates the affected description review. If the saved rule differs from the approved intent, confirm that intent before changing the rule. If the saved rule reflects the approved intent, correct the stale description and reread the final revision.
+
+In each `savedAlarms` entry, add `descriptionReview` with the exact `panelDescription` and `alarmDescription`, a `claims` object for the concrete settings stated in those descriptions, and a `mismatches` array. Use empty strings for absent descriptions and an empty claims object if they make no configuration claims. For companion rules or v2 panels, also include the saved rule's `alarmDescription` at the top of the evidence entry. Translate numeric claims into the rule's units. For example, `{"settings.conditions.0.checkerType.params.0": 3, "state": "disabled"}` records prose promising three samples and a disabled rule. Classic native claims are checked against the actual alarm export. Other claims are checked against the saved rule evidence. Inspect prose for scope and link issues that cannot be expressed as saved fields. The review passes with no unresolved mismatches.
+
+For a classic native panel alarm, use `active` or `disabled` for `state`. In `settings` include `conditions` (the raw matcher, checker, comparator and evaluator thresholds), `lookBackPeriod`, `consecutive`, `missingDataAlert`, `tags`, `impactSummary` and `oncallAction`. Include other approved fields, such as team or channels, when they are part of the requested route. The checker compares these fields and the profile with the panel's actual `alarm` object. For companion rules, use the engine's settings and record the actual configured receiver or policy in `route`. Include changes to companion rules and external consumers in `affectedPanels` when the dashboard bytes alone do not identify them.
+
+Use `{"status":"pending","reason":"<why the exact panel could not be rendered>"}` for unavailable renders. Exit 0 means the delivery record passed. Exit 1 means it records pending renders. Exit 2 means the export or evidence failed validation. The checker checks evidence coverage and saved configuration agreement. Inspect Grafana and replay rules separately to establish runtime behavior.
+
+Use examples appropriate to the dashboard. For server health, inspect the actual latency and success series. For feature health, change the filter and check that unrelated traffic stays out. For scheduled jobs, verify gaps, distinct logical runs and retry handling. For debugging and diagnostics, verify that Grafana renders the typed fields and table rows after its transforms.
+
 ## Handoff
 
 Deliver the dashboard JSON as a clickable file or downloadable attachment, not just a pasted code block. Include:

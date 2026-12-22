@@ -7,7 +7,7 @@ Use schema version 2 for new Jira drafts. For the common draft structure, see [t
 | `schemaVersion` | `2` for the Jira format below, or `1` for other trackers and existing approved drafts |
 | `sourceReport` | Canonical `reference` and immutable `version` or digest |
 | `destination` | `tracker` and at least one verified `workspace`, `team`, or `project` identity |
-| `hierarchy` | Actual `epicType`, `storyType`, `parentField`, `descriptionField`, and `acceptanceCriteriaField` (null for version 2, where criteria are part of the description) |
+| `hierarchy` | Actual `epicType`, `storyType`, `parentField`, `descriptionField`, and `acceptanceCriteriaField` (use the verified dedicated field ID when applicable, or null to render the criteria in the description) |
 | `identity.field` | Verified provider property/field that can persist and retrieve a unique operation marker; approval includes adding it to each item |
 | `relationship` | Native: `representation: native`, exact `nativeType`, `prerequisiteRole`, `dependentRole`. Approved reference fallback: `representation: reference`, exact `field` and `heading` |
 | `epic` | `title`, `flow`, nonempty `paths`, optional user-selected `metadata` |
